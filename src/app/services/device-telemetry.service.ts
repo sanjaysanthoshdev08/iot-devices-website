@@ -35,6 +35,10 @@ export interface TelemetryReading {
     outputPowerW: number | null;
     loadPercent: number | null;
   };
+  /** Universal (v2) readings only: firmware, model and readings without a dedicated card. */
+  firmwareVersion?: string | null;
+  deviceModel?: string | null;
+  extraMeasurements?: Record<string, { value: number | null; unit: string | null }>;
 }
 
 export interface TelemetryLatest {

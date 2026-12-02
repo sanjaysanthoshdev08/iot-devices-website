@@ -3047,6 +3047,11 @@
               <small>Last reading: {{ telemetry.reading()?.receivedAt ? (telemetry.reading()?.receivedAt |
                 date:'medium') : '—' }}</small>
               <small *ngIf="telemetry.reading()?.simulated">Simulated data</small>
+              <small *ngIf="telemetry.reading()?.deviceModel || telemetry.reading()?.firmwareVersion">
+                {{ telemetry.reading()?.deviceModel }}<span
+                  *ngIf="telemetry.reading()?.deviceModel && telemetry.reading()?.firmwareVersion"> · </span><span
+                  *ngIf="telemetry.reading()?.firmwareVersion">Firmware {{ telemetry.reading()?.firmwareVersion }}</span>
+              </small>
             </div>
           </section>
 
@@ -3197,6 +3202,17 @@
                   </div>
                 </dl>
               </section>
+              <ng-container *ngIf="extraReadingList(telemetry.reading()) as extras">
+                <section class="monitor-reading-group" *ngIf="extras.length > 0">
+                  <h4>More readings</h4>
+                  <dl>
+                    <div *ngFor="let item of extras">
+                      <dt>{{ item.label }}</dt>
+                      <dd>{{ telemetryValue(item.value) }} <small>{{ item.unit }}</small></dd>
+                    </div>
+                  </dl>
+                </section>
+              </ng-container>
               <p class="monitor-reading-note">— means unavailable. Battery current: positive charging; negative
                 discharging.</p>
             </aside>

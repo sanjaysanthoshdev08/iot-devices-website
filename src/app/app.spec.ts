@@ -500,6 +500,27 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
       confirm.mockRestore();
     });
 
+    it('extra readings get readable names and units; old readings have none', () => {
+      expect(app.extraReadingList(null)).toEqual([]);
+      expect(app.extraReadingList({})).toEqual([]);
+
+      const list = app.extraReadingList({
+        extraMeasurements: {
+          heatsink_temp_c: { value: 41.5, unit: 'C' },
+          pv_power_w: { value: 1200, unit: 'W' },
+          fan_rpm: { value: null, unit: null },
+          dc_bus_voltage_v: { value: 380, unit: null },
+          mystery: { value: 3, unit: null }
+        }
+      });
+      expect(list[0]).toEqual({ key: 'heatsink_temp_c', label: 'Heatsink temperature', value: 41.5, unit: '°C' });
+      expect(list[1]).toEqual({ key: 'pv_power_w', label: 'Solar (PV) power', value: 1200, unit: 'W' });
+      expect(list[2].value).toBeNull();
+      expect(list[2].unit).toBe('rpm');
+      expect(list[3]).toEqual({ key: 'dc_bus_voltage_v', label: 'Dc bus voltage', value: 380, unit: 'V' });
+      expect(list[4]).toEqual({ key: 'mystery', label: 'Mystery', value: 3, unit: '' });
+    });
+
     it('add-device progress: waiting steps, all steps done once connected, reset when the page closes', () => {
       // No readings yet: the steps show the "waiting" state (they only render inside an open device page).
       const waiting = app.connectionProgress()!;

@@ -1762,6 +1762,41 @@ export class App implements AfterViewInit, OnDestroy {
       : '—';
   }
 
+  /** Readable names for common extra readings; anything else is made readable from its key. */
+  private static readonly EXTRA_LABELS: Record<string, string> = {
+    heatsink_temp_c: 'Heatsink temperature',
+    inverter_temp_c: 'Inverter temperature',
+    battery_temp_c: 'Battery temperature',
+    ambient_temp_c: 'Ambient temperature',
+    rated_power_w: 'Rated power',
+    pv_power_w: 'Solar (PV) power',
+    pv_voltage_v: 'Solar (PV) voltage',
+    pv_current_a: 'Solar (PV) current',
+    fan_rpm: 'Fan speed',
+    energy_today_kwh: 'Energy today',
+    energy_total_kwh: 'Total energy'
+  };
+  private static readonly UNIT_BY_SUFFIX: Record<string, string> = {
+    v: 'V', a: 'A', w: 'W', c: '°C', hz: 'Hz', percent: '%', rpm: 'rpm', kwh: 'kWh', wh: 'Wh'
+  };
+
+  /** Extra (non-standard) readings of the latest reading, ready to show as "More readings". */
+  extraReadingList(
+    reading: { extraMeasurements?: Record<string, { value: number | null; unit: string | null }> } | null | undefined
+  ): { key: string; label: string; value: number | null; unit: string }[] {
+    const extras = reading?.extraMeasurements;
+    if (!extras) return [];
+    return Object.entries(extras).map(([key, m]) => {
+      const parts = key.split('_');
+      const suffix = parts.length > 1 ? parts[parts.length - 1] : '';
+      const fromKey = App.UNIT_BY_SUFFIX[suffix] ?? '';
+      const words = (App.UNIT_BY_SUFFIX[suffix] ? parts.slice(0, -1) : parts).join(' ');
+      const label = App.EXTRA_LABELS[key] ?? (words.charAt(0).toUpperCase() + words.slice(1));
+      const unit = m.unit === 'C' ? '°C' : (m.unit ?? fromKey);
+      return { key, label, value: m.value ?? null, unit };
+    });
+  }
+
   telemetryConnectionLabel(): string {
     const labels = {
       LOADING: 'Telemetry not connected — checking for readings',
