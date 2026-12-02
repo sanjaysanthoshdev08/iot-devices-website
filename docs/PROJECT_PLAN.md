@@ -19,8 +19,8 @@ PostgreSQL · ESP32 firmware (PlatformIO).
 | U1 | Universal telemetry v2 endpoint (`POST /api/v2/telemetry/readings`) + migration 014 + unit tests | **Done** (code pushed; live test below) |
 | A1 | Device activation: one-time activation code, device self-activation endpoint, "Issue device key" and "Create activation code" buttons, add-device progress steps (migration 015) | **Done** (tests + live check; migrations 014/015 not yet on the local `hykon_iot` database) |
 | F1 | Universal ESP32 program (`firmware/universal-device`): setup Wi-Fi + page, saved settings, activation, universal sender, system types, simulated reader | **Written and compiles**; not yet run on real hardware |
-| U2 | Show extra (non-standard) measurements and firmware/model on the website | Pending |
-| U3 | Device model/profile registry (labels, units, ranges per inverter model) | Pending |
+| U2 | Show extra (non-standard) measurements, device model and firmware version on the device page ("More readings") | **Done** (backend API + website; live check passed) |
+| U3 | Device model/profile registry stored in the database (labels, units, ranges per inverter model) | Pending (readable names for common extras are built into the website; a database registry is only needed for product-specific labels) |
 | U4 | Device health: online/offline, last seen, firmware version, stale rules | Pending |
 | U5 | API guide (OpenAPI/Swagger) + simulator that pretends to be many different inverters | Pending |
 | U6 | ESP32 firmware template: home Wi-Fi setup, HTTPS, NTP, offline buffer, OTA | Pending |
