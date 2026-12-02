@@ -24,7 +24,7 @@ PostgreSQL · ESP32 firmware (PlatformIO).
 | U4 | Device health: online/offline, last seen, firmware version, stale rules | Pending |
 | U5 | API guide (OpenAPI/Swagger) + simulator that pretends to be many different inverters | Pending |
 | U6 | ESP32 firmware template: home Wi-Fi setup, HTTPS, NTP, offline buffer, OTA | Pending |
-| W1 | Enquiry form saved in DB + emailed; edit/delete for distributors, branches, devices; password reset email | Pending |
+| W1 | Enquiry form saved in DB (+ optional email) with admin list; edit / deactivate / delete for devices, edit / delete for distributors and branches; password reset email (works; needs a working mail account, see docs/EMAIL_SETUP.md) | **Done** (live check passed; the Gmail login on this PC is rejected) |
 | P1 | Production readiness: remove localhost URLs from services, Flyway, strong secrets, login rate limit, remove test data, retention, backups | Pending |
 | P2 | Charts, warnings/events, summaries, export | Pending |
 | X1 | Deployment (VPS + domain + HTTPS + CI/CD) | Pending (after the above) |

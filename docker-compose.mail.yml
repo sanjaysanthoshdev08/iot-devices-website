@@ -1,0 +1,14 @@
+# Optional: turns on email (password reset codes, enquiry notices).
+# Use only when you have a mail server, together with the main file:
+#   docker compose -f docker-compose.yml -f docker-compose.mail.yml up -d --build
+# Values come from .env (see .env.example and docs/EMAIL_SETUP.md).
+
+services:
+  backend:
+    environment:
+      SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:?set SPRING_MAIL_HOST in .env}
+      SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-587}
+      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:?set SPRING_MAIL_USERNAME in .env}
+      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:?set SPRING_MAIL_PASSWORD in .env}
+      MAIL_FROM: ${MAIL_FROM:-}
+      ENQUIRY_NOTIFY_TO: ${ENQUIRY_NOTIFY_TO:-}
