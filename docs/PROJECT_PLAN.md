@@ -17,6 +17,7 @@ PostgreSQL · ESP32 firmware (PlatformIO).
 | 17B | Roles, distributor/branch hierarchy, provisioning, device registration, customer claim (3 per device) | **Done** |
 | D1 | Docker: Postgres + Spring Boot + Nginx/Angular with Docker Compose, first-start seeder, env template | **Done** (tested locally, pushed) |
 | U1 | Universal telemetry v2 endpoint (`POST /api/v2/telemetry/readings`) + migration 014 + unit tests | **Done** (code pushed; live test below) |
+| A1 | Device activation: one-time activation code, device self-activation endpoint, "Issue device key" and "Create activation code" buttons, add-device progress steps (migration 015) | **Done** (tests + live check; migrations 014/015 not yet on the local `hykon_iot` database) |
 | U2 | Show extra (non-standard) measurements and firmware/model on the website | Pending |
 | U3 | Device model/profile registry (labels, units, ranges per inverter model) | Pending |
 | U4 | Device health: online/offline, last seen, firmware version, stale rules | Pending |

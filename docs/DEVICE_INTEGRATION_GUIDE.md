@@ -177,11 +177,36 @@ Build the JSON with the ArduinoJson library, exactly as in section 3.
 ## 8. Operator checklist (website side)
 
 1. Register the device on the website (Device ID, serial number, distributor, branch).
-2. Issue the device key: `POST /api/v1/management/devices/{deviceId}/telemetry-credential`
-   with an admin login. The Secret is shown once. A one-click button on the website is on the plan.
+2. Open the device on the website and press **Issue device key** (the Secret is shown once), or
+   press **Create activation code** so the device can activate itself (section 8b).
 3. Give the firmware developer: server address, Device Code, Key ID, Secret.
 4. The customer claims the device on the website with Device ID + serial number.
 5. Check the Device page: status ONLINE, readings updating.
+
+## 8b. Automatic activation (no copying of keys)
+
+Instead of typing the Key ID and Secret into every device, the operator can give the device a
+**one-time activation code** (printed on the label with the Device Code and serial number):
+
+1. Operator: open the device on the website and press **Create activation code**. The code
+   (like `ABCD-2345-WXYZ`) is shown once. A new code replaces any earlier unused one. It is valid
+   for 30 days and works one time.
+2. Device, once it is on the internet, sends:
+
+```
+POST {server}/api/v1/device/activate
+Content-Type: application/json
+
+{ "deviceCode": "halo1200-100", "serialNumber": "261100100", "activationCode": "ABCD-2345-WXYZ" }
+```
+
+3. Reply `200`: `data.keyId` and `data.secret` — save both in protected storage and use them as
+   in section 3. Reply `403`: refused (wrong Device Code, serial number or code, a code already
+   used, or expired). All refusals look the same on purpose. After **5 wrong codes** the code is
+   cancelled and the operator must create a new one.
+
+Codes can be typed loosely (lower case, with or without dashes). The website's **Issue device key**
+button still works as a manual alternative; issuing a new key makes the previous key stop working.
 
 ## 9. Compatibility
 
