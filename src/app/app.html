@@ -2331,6 +2331,52 @@
             </table>
           </div>
 
+          <!-- Website enquiries (HYKON administrator) -->
+          <div *ngIf="isHykonAdminRole()" class="enquiries-block" style="margin-top:2rem;">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:0.75rem;">
+              <h3 style="margin:0; font-size:1rem; color:#e2e8f0;">Website enquiries</h3>
+              <span *ngIf="newEnquiryCount() > 0" class="dist-status-badge status-active">{{ newEnquiryCount() }} new</span>
+              <button type="button" class="btn-modal-cancel" style="padding:4px 10px; font-size:0.75rem;"
+                (click)="loadEnquiries()" [disabled]="isEnquiriesLoading()">Refresh</button>
+            </div>
+            <div class="modal-error-alert" *ngIf="enquiriesError()" style="margin-bottom:0.75rem;">
+              <span>{{ enquiriesError() }}</span>
+            </div>
+            <div *ngIf="!isEnquiriesLoading() && !enquiriesError() && enquiries().length === 0" class="acct-empty-banner">
+              No enquiries yet. Messages sent from the website contact form appear here.
+            </div>
+            <div class="dist-table-wrap" *ngIf="enquiries().length > 0">
+              <table class="dist-table">
+                <thead>
+                  <tr>
+                    <th>Received</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Message</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let e of enquiries()">
+                    <td style="white-space:nowrap;">{{ e.createdAt | date:'medium' }}</td>
+                    <td>{{ e.firstName }} {{ e.lastName }}</td>
+                    <td><a [href]="'mailto:' + e.email">{{ e.email }}</a></td>
+                    <td>{{ e.phone }}</td>
+                    <td style="white-space:normal; min-width:220px; max-width:360px;">{{ e.message }}</td>
+                    <td><span class="dist-status-badge" [class.status-active]="e.status === 'NEW'">{{ e.status }}</span></td>
+                    <td>
+                      <button type="button" *ngIf="e.status === 'NEW'" class="btn-modal-cancel"
+                        style="padding:4px 10px; font-size:0.75rem; white-space:nowrap;"
+                        (click)="markEnquiryHandled(e)">Mark handled</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
 </section>
 
       </ng-container><!-- /accounts page -->

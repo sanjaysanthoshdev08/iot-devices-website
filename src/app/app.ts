@@ -10,7 +10,7 @@ import { NavMenu } from './components/nav-menu/nav-menu.component';
 import { enableSmoothWheel, SmoothWheelHandle } from './utils/smooth-wheel';
 import { DeviceTelemetryMonitor } from './services/device-telemetry-monitor.service';
 import { DeviceAccessService, DeviceResponse } from './services/device-access.service';
-import { ManagementService, DirectoryDistributor, IssuedDeviceKey, DeviceActivationCode } from './services/management.service';
+import { ManagementService, DirectoryDistributor, IssuedDeviceKey, DeviceActivationCode, ContactEnquiry } from './services/management.service';
 import { SystemRecordsService, SystemStatus } from './services/system-records.service';
 import { AccountsService, AccountRecord, AccountGroup, AccountUserType, AccountActiveStatus, AccountStatus } from './services/accounts.service';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
@@ -647,6 +647,7 @@ export class App implements AfterViewInit, OnDestroy {
   loadDistributorDirectory() {
     const role = this.currentRole();
     if (role !== 'HYKON_ADMIN' && role !== 'DISTRIBUTOR_ADMIN') return;
+    if (role === 'HYKON_ADMIN') this.loadEnquiries();
     this.isDirectoryLoading.set(true);
     this.directoryError.set('');
     const directory$ = role === 'HYKON_ADMIN'
@@ -3630,18 +3631,68 @@ export class App implements AfterViewInit, OnDestroy {
     this.contactSubmitError.set('');
     this.contactSubmitSuccess.set('');
 
-    // Simulate form submission (no backend endpoint yet — extend as needed)
-    setTimeout(() => {
-      this.contactSubmitting.set(false);
-      this.contactSubmitSuccess.set('Thank you! Your message has been sent successfully.');
-      this.contactFirstName.set('');
-      this.contactLastName.set('');
-      this.contactEmail.set('');
-      this.contactPhone.set('');
-      this.contactMessage.set('');
-      this.contactTouched.set({});
-      this.contactSubmitAttempted.set(false);
-    }, 1200);
+    this.managementService.sendEnquiry({
+      firstName: this.contactFirstName().trim(),
+      lastName: this.contactLastName().trim(),
+      email: this.contactEmail().trim(),
+      phone: this.contactPhone().trim(),
+      message: this.contactMessage().trim()
+    }).subscribe({
+      next: (res) => {
+        this.contactSubmitting.set(false);
+        this.contactSubmitSuccess.set(res?.message || 'Thank you! Your message has been sent.');
+        this.contactFirstName.set('');
+        this.contactLastName.set('');
+        this.contactEmail.set('');
+        this.contactPhone.set('');
+        this.contactMessage.set('');
+        this.contactTouched.set({});
+        this.contactSubmitAttempted.set(false);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.contactSubmitting.set(false);
+        this.contactSubmitError.set(
+          err.status === 429
+            ? 'You have sent several messages recently. Please try again later.'
+            : this.extractErrorMessage(err, 'Your message could not be sent. Please try again in a moment.'));
+      }
+    });
+  }
+
+  // ---- Website enquiries (HYKON administrator, Accounts page) ----
+  enquiries = signal<ContactEnquiry[]>([]);
+  enquiriesError = signal('');
+  isEnquiriesLoading = signal(false);
+
+  loadEnquiries() {
+    if (this.currentRole() !== 'HYKON_ADMIN') return;
+    this.isEnquiriesLoading.set(true);
+    this.enquiriesError.set('');
+    this.managementService.listEnquiries(0, 50).subscribe({
+      next: (res) => {
+        this.isEnquiriesLoading.set(false);
+        this.enquiries.set(res.data?.content ?? []);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isEnquiriesLoading.set(false);
+        this.enquiriesError.set(this.extractErrorMessage(err, 'Could not load the enquiries.'));
+      }
+    });
+  }
+
+  markEnquiryHandled(enquiry: ContactEnquiry) {
+    this.managementService.markEnquiryHandled(enquiry.id).subscribe({
+      next: (res) => {
+        this.enquiries.update(list => list.map(e => (e.id === enquiry.id ? res.data : e)));
+      },
+      error: (err: HttpErrorResponse) => {
+        this.enquiriesError.set(this.extractErrorMessage(err, 'Could not update the enquiry.'));
+      }
+    });
+  }
+
+  newEnquiryCount(): number {
+    return this.enquiries().filter(e => e.status === 'NEW').length;
   }
 
   // =========================================================================

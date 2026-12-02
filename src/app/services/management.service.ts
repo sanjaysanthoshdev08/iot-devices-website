@@ -198,6 +198,32 @@ export interface DeviceActivationCode {
   expiresAt: string;
 }
 
+/** The website contact (enquiry) form. */
+export interface ContactEnquiryRequest {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  message: string;
+}
+
+/** An enquiry as the HYKON administrator sees it. */
+export interface ContactEnquiry {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string | null;
+  message: string;
+  status: 'NEW' | 'HANDLED';
+  createdAt: string;
+}
+
+export interface EnquiryPage {
+  content: ContactEnquiry[];
+  totalElements: number;
+}
+
 // ─── Endpoints ────────────────────────────────────────────────────────────────
 
 const REGISTER_DEVICE_URL = 'http://localhost:8080/api/v1/management/devices';
@@ -350,6 +376,23 @@ export class ManagementService {
       `${REGISTER_DEVICE_URL}/${deviceId}/customers`,
       { customerEmail }
     );
+  }
+
+  /** Public: send a message from the website contact form. POST /api/v1/public/enquiries */
+  sendEnquiry(request: ContactEnquiryRequest): Observable<ApiResponse<null>> {
+    return this.http.post<ApiResponse<null>>('http://localhost:8080/api/v1/public/enquiries', request);
+  }
+
+  /** HYKON admin: newest enquiries first. GET /api/v1/admin/enquiries */
+  listEnquiries(page = 0, size = 20): Observable<ApiResponse<EnquiryPage>> {
+    return this.http.get<ApiResponse<EnquiryPage>>(
+      `http://localhost:8080/api/v1/admin/enquiries?page=${page}&size=${size}`);
+  }
+
+  /** HYKON admin: mark an enquiry as handled. POST /api/v1/admin/enquiries/{id}/handled */
+  markEnquiryHandled(id: number): Observable<ApiResponse<ContactEnquiry>> {
+    return this.http.post<ApiResponse<ContactEnquiry>>(
+      `http://localhost:8080/api/v1/admin/enquiries/${id}/handled`, {});
   }
 
   /**

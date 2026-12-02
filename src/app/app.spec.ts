@@ -40,6 +40,9 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
     authorizeDeviceCustomer: any;
     removeDeviceCustomer: any;
     issueDeviceKey: any;
+    sendEnquiry: any;
+    listEnquiries: any;
+    markEnquiryHandled: any;
     createActivationCode: any;
   };
 
@@ -77,6 +80,9 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
       authorizeDeviceCustomer: vi.fn(),
       removeDeviceCustomer: vi.fn(),
       issueDeviceKey: vi.fn(),
+      sendEnquiry: vi.fn(),
+      listEnquiries: vi.fn().mockReturnValue(of({ success: true, message: "OK", data: { content: [], totalElements: 0 } })),
+      markEnquiryHandled: vi.fn(),
       createActivationCode: vi.fn()
     };
 
@@ -462,12 +468,56 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
       expect(Object.values(app.contactFieldErrors()).every(e => e === '')).toBe(true);
 
       app.contactPhone.set('');
+      mockManagementService.sendEnquiry.mockReturnValue(of({ success: true, message: 'Thank you! Your message has been sent.', data: null }));
       submit();
-      expect(app.contactSubmitting()).toBe(true);
-      vi.advanceTimersByTime(1300);
-      expect(app.contactSubmitSuccess()).toContain('sent successfully');
+      expect(mockManagementService.sendEnquiry).toHaveBeenCalledWith({
+        firstName: 'Anil', lastName: 'Kumar', email: 'anil@example.com', phone: '', message: 'I want a quote for a Halo UPS.'
+      });
+      expect(app.contactSubmitting()).toBe(false);
+      expect(app.contactSubmitSuccess()).toContain('Thank you');
       expect(app.contactEmail()).toBe('');
       vi.useRealTimers();
+    });
+
+    it('enquiry form shows a friendly message when the server limits or refuses it', () => {
+      const submit = () => app.onContactSubmit({ preventDefault: () => {} } as Event);
+      app.contactFirstName.set('Anil');
+      app.contactLastName.set('Kumar');
+      app.contactEmail.set('anil@example.com');
+      app.contactMessage.set('I want a quote for a Halo UPS.');
+
+      mockManagementService.sendEnquiry.mockReturnValue(throwError(() => ({ status: 429, error: {} })));
+      submit();
+      expect(app.contactSubmitError()).toContain('try again later');
+      expect(app.contactSubmitting()).toBe(false);
+      expect(app.contactFirstName()).toBe('Anil');   // the visitor's text is kept so nothing is lost
+
+      mockManagementService.sendEnquiry.mockReturnValue(throwError(() => ({ status: 500, error: {} })));
+      submit();
+      expect(app.contactSubmitError()).toContain('could not be sent');
+    });
+
+    it('HYKON admin sees the enquiries and can mark one handled', () => {
+      mockAuthService.isAuthenticated.set(true);
+      mockAuthService.currentUser.set({ id: 1, name: 'HYKON', email: 'hykon_admin@gmail.com', role: 'HYKON_ADMIN', status: 'ACTIVE' });
+      const e1 = { id: 1, firstName: 'Anil', lastName: 'Kumar', email: 'a@x.com', phone: null, message: 'Need a quote', status: 'NEW', createdAt: '2026-12-01T10:00:00Z' };
+      mockManagementService.listEnquiries.mockReturnValue(of({ success: true, data: { content: [e1], totalElements: 1 } }));
+      app.loadEnquiries();
+      expect(app.enquiries().length).toBe(1);
+      expect(app.newEnquiryCount()).toBe(1);
+
+      mockManagementService.markEnquiryHandled.mockReturnValue(of({ success: true, data: { ...e1, status: 'HANDLED' } }));
+      app.markEnquiryHandled(app.enquiries()[0]);
+      expect(mockManagementService.markEnquiryHandled).toHaveBeenCalledWith(1);
+      expect(app.newEnquiryCount()).toBe(0);
+    });
+
+    it('other roles never load the enquiries', () => {
+      mockAuthService.isAuthenticated.set(true);
+      mockAuthService.currentUser.set({ id: 2, name: 'Distributor', email: 'd@x.com', role: 'DISTRIBUTOR_ADMIN', status: 'ACTIVE' });
+      mockManagementService.listEnquiries.mockClear();
+      app.loadEnquiries();
+      expect(mockManagementService.listEnquiries).not.toHaveBeenCalled();
     });
 
     it('admin can issue a device key and create an activation code; results show once for that device only', () => {
