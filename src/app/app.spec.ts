@@ -39,6 +39,8 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
     getDistributorDirectoryForViewer: any;
     authorizeDeviceCustomer: any;
     removeDeviceCustomer: any;
+    issueDeviceKey: any;
+    createActivationCode: any;
   };
 
   beforeEach(async () => {
@@ -73,7 +75,9 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
       getDistributorDirectory: vi.fn().mockReturnValue(of({ success: true, message: 'OK', data: [] })),
       getDistributorDirectoryForViewer: vi.fn().mockReturnValue(of({ success: true, message: 'OK', data: [] })),
       authorizeDeviceCustomer: vi.fn(),
-      removeDeviceCustomer: vi.fn()
+      removeDeviceCustomer: vi.fn(),
+      issueDeviceKey: vi.fn(),
+      createActivationCode: vi.fn()
     };
 
     await TestBed.configureTestingModule({
@@ -464,6 +468,53 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
       expect(app.contactSubmitSuccess()).toContain('sent successfully');
       expect(app.contactEmail()).toBe('');
       vi.useRealTimers();
+    });
+
+    it('admin can issue a device key and create an activation code; results show once for that device only', () => {
+      mockAuthService.isAuthenticated.set(true);
+      mockAuthService.currentUser.set({ id: 1, name: 'HYKON', email: 'hykon_admin@gmail.com', role: 'HYKON_ADMIN', status: 'ACTIVE' });
+      app.selectedDevice.set({ id: 7, deviceCode: 'halo1200-100' } as any);
+
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+      mockManagementService.issueDeviceKey.mockReturnValue(of({
+        success: true, data: { keyId: 'k-1', deviceId: 7, deviceCode: 'halo1200-100', secret: 'S3CRET' }
+      }));
+      app.issueDeviceKey();
+      expect(mockManagementService.issueDeviceKey).toHaveBeenCalledWith(7);
+      expect(app.visibleDeviceKey()?.secret).toBe('S3CRET');
+
+      mockManagementService.createActivationCode.mockReturnValue(of({
+        success: true, data: { deviceCode: 'halo1200-100', activationCode: 'ABCD-2345-WXYZ', expiresAt: '2026-12-31T00:00:00Z' }
+      }));
+      app.createActivationCode();
+      expect(mockManagementService.createActivationCode).toHaveBeenCalledWith(7);
+      expect(app.visibleActivationCode()?.activationCode).toBe('ABCD-2345-WXYZ');
+      expect(app.visibleDeviceKey()).toBeNull();
+
+      app.selectedDevice.set({ id: 8, deviceCode: 'other' } as any);
+      expect(app.visibleActivationCode()).toBeNull();
+
+      app.selectedDevice.set({ id: 7, deviceCode: 'halo1200-100' } as any);
+      app.closeDeviceDetailsModal();
+      expect(app.visibleActivationCode()).toBeNull();
+      confirm.mockRestore();
+    });
+
+    it('issuing a key asks first and shows the server error when it fails', () => {
+      mockAuthService.isAuthenticated.set(true);
+      app.selectedDevice.set({ id: 7, deviceCode: 'halo1200-100' } as any);
+
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+      app.issueDeviceKey();
+      expect(mockManagementService.issueDeviceKey).not.toHaveBeenCalled();
+
+      confirm.mockReturnValue(true);
+      mockManagementService.issueDeviceKey.mockReturnValue(
+        throwError(() => ({ status: 409, error: { message: 'Credentials can only be issued for an active device' } })));
+      app.issueDeviceKey();
+      expect(app.connectionActionError()).toContain('active device');
+      expect(app.isConnectionActionSubmitting()).toBe(false);
+      confirm.mockRestore();
     });
 
     it('Accounts table filter narrows the distributor list by name, code or district', () => {

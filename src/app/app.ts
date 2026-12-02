@@ -10,7 +10,7 @@ import { NavMenu } from './components/nav-menu/nav-menu.component';
 import { enableSmoothWheel, SmoothWheelHandle } from './utils/smooth-wheel';
 import { DeviceTelemetryMonitor } from './services/device-telemetry-monitor.service';
 import { DeviceAccessService, DeviceResponse } from './services/device-access.service';
-import { ManagementService, DirectoryDistributor } from './services/management.service';
+import { ManagementService, DirectoryDistributor, IssuedDeviceKey, DeviceActivationCode } from './services/management.service';
 import { SystemRecordsService, SystemStatus } from './services/system-records.service';
 import { AccountsService, AccountRecord, AccountGroup, AccountUserType, AccountActiveStatus, AccountStatus } from './services/accounts.service';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
@@ -703,6 +703,83 @@ export class App implements AfterViewInit, OnDestroy {
         this.customerActionError.set(this.extractErrorMessage(err, 'Failed to authorize customer.'));
       }
     });
+  }
+
+  // ---- Device connection: issue device key / create activation code (administrators) ----
+  deviceKeyResult = signal<IssuedDeviceKey | null>(null);
+  activationCodeResult = signal<{ deviceId: number | string; code: DeviceActivationCode } | null>(null);
+  connectionActionError = signal('');
+  connectionCopyMessage = signal('');
+  isConnectionActionSubmitting = signal(false);
+
+  /** Results are shown only for the device that is open, never for another one. */
+  visibleDeviceKey = computed(() => {
+    const r = this.deviceKeyResult();
+    const d = this.selectedDevice();
+    return r && d && String(r.deviceId) === String(d.id) ? r : null;
+  });
+  visibleActivationCode = computed(() => {
+    const r = this.activationCodeResult();
+    const d = this.selectedDevice();
+    return r && d && String(r.deviceId) === String(d.id) ? r.code : null;
+  });
+
+  private clearConnectionResults() {
+    this.deviceKeyResult.set(null);
+    this.activationCodeResult.set(null);
+    this.connectionActionError.set('');
+    this.connectionCopyMessage.set('');
+  }
+
+  issueDeviceKey() {
+    const dev = this.selectedDevice();
+    if (!dev || this.isConnectionActionSubmitting()) return;
+    if (!window.confirm('Issue a new device key? The key now in the device stops working, so the device must be updated.')) {
+      return;
+    }
+    this.clearConnectionResults();
+    this.isConnectionActionSubmitting.set(true);
+    this.managementService.issueDeviceKey(dev.id).subscribe({
+      next: (res) => {
+        this.isConnectionActionSubmitting.set(false);
+        this.deviceKeyResult.set(res.data);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isConnectionActionSubmitting.set(false);
+        this.connectionActionError.set(this.extractErrorMessage(err, 'Could not issue the device key.'));
+      }
+    });
+  }
+
+  createActivationCode() {
+    const dev = this.selectedDevice();
+    if (!dev || this.isConnectionActionSubmitting()) return;
+    this.clearConnectionResults();
+    this.isConnectionActionSubmitting.set(true);
+    this.managementService.createActivationCode(dev.id).subscribe({
+      next: (res) => {
+        this.isConnectionActionSubmitting.set(false);
+        this.activationCodeResult.set({ deviceId: dev.id, code: res.data });
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isConnectionActionSubmitting.set(false);
+        this.connectionActionError.set(this.extractErrorMessage(err, 'Could not create the activation code.'));
+      }
+    });
+  }
+
+  copyConnectionText(text: string) {
+    const done = () => this.connectionCopyMessage.set('Copied');
+    const failed = () => this.connectionCopyMessage.set('Copy failed. Select the text and copy it manually.');
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, failed);
+      } else {
+        failed();
+      }
+    } catch {
+      failed();
+    }
   }
 
   removeCustomerFromSelectedDevice(customerUserId: number | string) {
@@ -1775,6 +1852,7 @@ export class App implements AfterViewInit, OnDestroy {
     this.selectedDevice.set(null);
     this.detailError.set(null);
     this.isDetailLoading.set(false);
+    this.clearConnectionResults();
   }
 
   extractErrorMessage(err: HttpErrorResponse, fallback: string): string {

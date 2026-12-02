@@ -3296,6 +3296,60 @@
               Device has reached the maximum of 3 authorized customer accounts.
             </div>
           </div>
+
+          <!-- Device connection: device key / activation code (administrators) -->
+          <div *ngIf="isHykonAdminRole() || isDistributorRole() || isBranchAdminRole()" class="device-connection-mgmt"
+            style="margin-top:1.25rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.1);">
+            <div style="font-size:0.85rem; font-weight:600; color:#cbd5e1; margin-bottom:0.25rem;">
+              Device connection
+            </div>
+            <div style="font-size:0.75rem; color:#8ba2c4; margin-bottom:0.75rem;">
+              Give the ESP32 its key, or create a one-time activation code so it can get its own key.
+            </div>
+
+            <div class="modal-error-alert" *ngIf="connectionActionError()" style="margin-bottom:0.75rem;">
+              <span>{{ connectionActionError() }}</span>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-modal-submit" (click)="issueDeviceKey()"
+                [disabled]="isConnectionActionSubmitting()" style="padding:6px 12px; font-size:0.8rem;">
+                {{ isConnectionActionSubmitting() ? 'Please wait...' : 'Issue device key' }}
+              </button>
+              <button type="button" class="btn-modal-cancel" (click)="createActivationCode()"
+                [disabled]="isConnectionActionSubmitting()" style="padding:6px 12px; font-size:0.8rem;">
+                Create activation code
+              </button>
+            </div>
+
+            <div *ngIf="visibleDeviceKey() as key"
+              style="margin-top:0.75rem; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.4); border-radius:6px; padding:10px 12px; font-size:0.8rem;">
+              <div style="color:#fbbf24; margin-bottom:6px;">Shown once. Copy it now; it cannot be shown again.</div>
+              <div style="color:#cbd5e1;">Device code: <code style="user-select:all;">{{ key.deviceCode }}</code></div>
+              <div style="color:#cbd5e1;">Key ID: <code style="user-select:all;">{{ key.keyId }}</code></div>
+              <div style="color:#cbd5e1;">Secret: <code style="user-select:all; word-break:break-all;">{{ key.secret }}</code></div>
+              <button type="button" class="btn-modal-cancel" style="margin-top:8px; padding:4px 10px; font-size:0.75rem;"
+                (click)="copyConnectionText('Device code: ' + key.deviceCode + '\nKey ID: ' + key.keyId + '\nSecret: ' + key.secret)">
+                Copy all
+              </button>
+            </div>
+
+            <div *ngIf="visibleActivationCode() as act"
+              style="margin-top:0.75rem; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.4); border-radius:6px; padding:10px 12px; font-size:0.8rem;">
+              <div style="color:#fbbf24; margin-bottom:6px;">Shown once. It works one time and replaces any earlier code.</div>
+              <div style="color:#cbd5e1;">Device code: <code style="user-select:all;">{{ act.deviceCode }}</code></div>
+              <div style="color:#cbd5e1;">Activation code: <code style="user-select:all; font-size:0.95rem;">{{ act.activationCode }}</code></div>
+              <div style="color:#8ba2c4;">Valid until {{ act.expiresAt | date:'medium' }}</div>
+              <button type="button" class="btn-modal-cancel" style="margin-top:8px; padding:4px 10px; font-size:0.75rem;"
+                (click)="copyConnectionText(act.activationCode)">
+                Copy code
+              </button>
+            </div>
+
+            <div *ngIf="connectionCopyMessage()" style="margin-top:6px; font-size:0.75rem; color:#22c55e;">
+              {{ connectionCopyMessage() }}
+            </div>
+          </div>
         </div>
       </div>
 

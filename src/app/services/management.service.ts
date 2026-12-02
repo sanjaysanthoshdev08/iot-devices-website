@@ -183,6 +183,21 @@ export interface DirectoryDistributor {
   district?: string | null;
 }
 
+/** Shown to an administrator once, when a device key is issued. */
+export interface IssuedDeviceKey {
+  keyId: string;
+  deviceId: number;
+  deviceCode: string;
+  secret: string;
+}
+
+/** Shown to an administrator once, when an activation code is created. */
+export interface DeviceActivationCode {
+  deviceCode: string;
+  activationCode: string;
+  expiresAt: string;
+}
+
 // ─── Endpoints ────────────────────────────────────────────────────────────────
 
 const REGISTER_DEVICE_URL = 'http://localhost:8080/api/v1/management/devices';
@@ -334,6 +349,26 @@ export class ManagementService {
     return this.http.post<ApiResponse<DeviceResponse>>(
       `${REGISTER_DEVICE_URL}/${deviceId}/customers`,
       { customerEmail }
+    );
+  }
+
+  /**
+   * Issue (or replace) the ESP32 device key. The secret is returned once and a previous key stops working.
+   * POST /api/v1/management/devices/{deviceId}/telemetry-credential
+   */
+  issueDeviceKey(deviceId: number | string): Observable<ApiResponse<IssuedDeviceKey>> {
+    return this.http.post<ApiResponse<IssuedDeviceKey>>(
+      `${REGISTER_DEVICE_URL}/${deviceId}/telemetry-credential`, {}
+    );
+  }
+
+  /**
+   * Create a one-time activation code so the ESP32 can get its own key. Shown once.
+   * POST /api/v1/management/devices/{deviceId}/activation-code
+   */
+  createActivationCode(deviceId: number | string): Observable<ApiResponse<DeviceActivationCode>> {
+    return this.http.post<ApiResponse<DeviceActivationCode>>(
+      `${REGISTER_DEVICE_URL}/${deviceId}/activation-code`, {}
     );
   }
 
