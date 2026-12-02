@@ -500,6 +500,24 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
       confirm.mockRestore();
     });
 
+    it('add-device progress: waiting steps, all steps done once connected, reset when the page closes', () => {
+      // No readings yet: the steps show the "waiting" state (they only render inside an open device page).
+      const waiting = app.connectionProgress()!;
+      expect(waiting[2].label).toBe('Waiting for your device to connect…');
+      expect(waiting[2].state).toBe('active');
+      expect(waiting[3].state).toBe('todo');
+
+      app.deviceJustConnected.set(true);
+      const steps = app.connectionProgress()!;
+      expect(steps.length).toBe(4);
+      expect(steps.every(s => s.state === 'done')).toBe(true);
+      expect(steps[3].label).toBe('Connected, receiving data');
+
+      app.closeDeviceDetailsModal();
+      expect(app.deviceJustConnected()).toBe(false);
+      expect(app.connectionProgress()![2].state).toBe('active');
+    });
+
     it('issuing a key asks first and shows the server error when it fails', () => {
       mockAuthService.isAuthenticated.set(true);
       app.selectedDevice.set({ id: 7, deviceCode: 'halo1200-100' } as any);

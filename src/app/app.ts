@@ -90,6 +90,19 @@ export class App implements AfterViewInit, OnDestroy {
       onCleanup(() => untracked(() => this.telemetry.stop()));
     });
 
+    // Add-device progress: remember that this device was waiting for its first readings,
+    // so "Connected, receiving data" can be shown when they arrive.
+    effect(() => {
+      const status = this.telemetry.connectionStatus();
+      untracked(() => {
+        if (status === 'NO_DATA') {
+          this.waitedForDevice = true;
+        } else if (status === 'ONLINE' && this.waitedForDevice) {
+          this.deviceJustConnected.set(true);
+        }
+      });
+    });
+
     // Reuse the existing access gates after server-side access rejection.
     effect(() => {
       const status = this.telemetry.fatalStatus();
@@ -703,6 +716,36 @@ export class App implements AfterViewInit, OnDestroy {
         this.customerActionError.set(this.extractErrorMessage(err, 'Failed to authorize customer.'));
       }
     });
+  }
+
+  // ---- Add-device progress messages (shown on the device page while the device connects) ----
+  private waitedForDevice = false;
+  readonly deviceJustConnected = signal(false);
+
+  /** Steps shown while a new device has no readings yet, and once its first readings arrive. */
+  connectionProgress = computed<{ label: string; state: 'done' | 'active' | 'todo' }[] | null>(() => {
+    if (this.deviceJustConnected()) {
+      return [
+        { label: 'Device found', state: 'done' },
+        { label: 'Added to your account', state: 'done' },
+        { label: 'Device connected', state: 'done' },
+        { label: 'Connected, receiving data', state: 'done' }
+      ];
+    }
+    if (this.telemetry.connectionStatus() === 'NO_DATA') {
+      return [
+        { label: 'Device found', state: 'done' },
+        { label: 'Added to your account', state: 'done' },
+        { label: 'Waiting for your device to connect…', state: 'active' },
+        { label: 'Connected, receiving data', state: 'todo' }
+      ];
+    }
+    return null;
+  });
+
+  private resetConnectionProgress() {
+    this.waitedForDevice = false;
+    this.deviceJustConnected.set(false);
   }
 
   // ---- Device connection: issue device key / create activation code (administrators) ----
@@ -1853,6 +1896,7 @@ export class App implements AfterViewInit, OnDestroy {
     this.detailError.set(null);
     this.isDetailLoading.set(false);
     this.clearConnectionResults();
+    this.resetConnectionProgress();
   }
 
   extractErrorMessage(err: HttpErrorResponse, fallback: string): string {

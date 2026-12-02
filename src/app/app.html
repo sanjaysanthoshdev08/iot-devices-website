@@ -3050,6 +3050,20 @@
             </div>
           </section>
 
+          <!-- Add-device progress: steps tick off while the device connects -->
+          <section *ngIf="connectionProgress() as steps" aria-live="polite" aria-label="Device connection progress"
+            style="margin:0.75rem 0; padding:12px 14px; border:1px solid rgba(148,163,184,0.25); border-radius:8px; background:rgba(0,0,0,0.2);">
+            <div *ngFor="let step of steps"
+              style="display:flex; align-items:center; gap:10px; padding:4px 0; font-size:0.85rem;"
+              [style.color]="step.state === 'todo' ? '#64748b' : (step.state === 'done' ? '#22c55e' : '#38bdf8')">
+              <span aria-hidden="true" style="width:18px; text-align:center;">{{ step.state === 'done' ? '✓' : (step.state === 'active' ? '…' : '○') }}</span>
+              <span>{{ step.label }}</span>
+            </div>
+            <div *ngIf="!deviceJustConnected()" style="margin-top:6px; font-size:0.75rem; color:#8ba2c4;">
+              Power on the system and let it join its setup Wi-Fi. This can take a minute; this page updates by itself.
+            </div>
+          </section>
+
           <div class="monitor-unavailable" role="status">
             {{ telemetryNotice() }}
           </div>
