@@ -2820,7 +2820,7 @@
         </button>
       </div>
 
-      <div class="modal-form">
+      <div class="modal-form" style="grid-template-columns:1fr;">
         <div class="modal-error-alert" *ngIf="manageError()"><span>{{ manageError() }}</span></div>
         <div class="modal-notice-banner" *ngIf="manageSuccess()" style="color:#22c55e;"><span>{{ manageSuccess() }}</span></div>
 
@@ -2859,7 +2859,7 @@
           style="background:rgba(0,0,0,0.25); border-radius:6px; padding:8px 10px; margin-bottom:8px; font-size:0.8rem;">
           <div *ngIf="editingBranchId() !== b.id" style="display:flex; justify-content:space-between; gap:8px; align-items:center; flex-wrap:wrap;">
             <div style="color:#e2e8f0;">
-              <strong>{{ b.name }}</strong> <code>{{ b.branchCode }}</code><br />
+              <strong>{{ b.name }}</strong> <code style="margin-left:8px;">{{ b.branchCode }}</code><br />
               <span style="color:#8ba2c4;">{{ b.location }} · {{ b.devices.length }} device(s)</span>
             </div>
             <div style="display:flex; gap:6px;">
