@@ -41,6 +41,13 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
     removeDeviceCustomer: any;
     issueDeviceKey: any;
     sendEnquiry: any;
+    updateDeviceDetails: any;
+    setDeviceStatus: any;
+    deleteDevice: any;
+    updateDistributor: any;
+    deleteDistributor: any;
+    updateBranch: any;
+    deleteBranch: any;
     listEnquiries: any;
     markEnquiryHandled: any;
     createActivationCode: any;
@@ -81,6 +88,13 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
       removeDeviceCustomer: vi.fn(),
       issueDeviceKey: vi.fn(),
       sendEnquiry: vi.fn(),
+      updateDeviceDetails: vi.fn(),
+      setDeviceStatus: vi.fn(),
+      deleteDevice: vi.fn(),
+      updateDistributor: vi.fn(),
+      deleteDistributor: vi.fn(),
+      updateBranch: vi.fn(),
+      deleteBranch: vi.fn(),
       listEnquiries: vi.fn().mockReturnValue(of({ success: true, message: "OK", data: { content: [], totalElements: 0 } })),
       markEnquiryHandled: vi.fn(),
       createActivationCode: vi.fn()
@@ -510,6 +524,100 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
       app.markEnquiryHandled(app.enquiries()[0]);
       expect(mockManagementService.markEnquiryHandled).toHaveBeenCalledWith(1);
       expect(app.newEnquiryCount()).toBe(0);
+    });
+
+    it('admin can edit, deactivate and delete a device from its page', () => {
+      mockAuthService.isAuthenticated.set(true);
+      mockAuthService.currentUser.set({ id: 1, name: 'HYKON', email: 'hykon_admin@gmail.com', role: 'HYKON_ADMIN', status: 'ACTIVE' });
+      app.selectedDevice.set({ id: 7, deviceCode: 'halo1200-100', systemName: 'Old name', model: null, status: 'ACTIVE' } as any);
+
+      app.beginDeviceEdit();
+      expect(app.deviceEditName()).toBe('Old name');
+      app.deviceEditName.set('  ');
+      app.saveDeviceEdit();
+      expect(app.deviceManageError()).toBe('System name is required.');
+      expect(mockManagementService.updateDeviceDetails).not.toHaveBeenCalled();
+
+      app.deviceEditName.set('Halo 5 kW');
+      app.deviceEditModel.set('');
+      mockManagementService.updateDeviceDetails.mockReturnValue(of({ success: true, data: { id: 7, systemName: 'Halo 5 kW', model: null, status: 'ACTIVE' } }));
+      app.saveDeviceEdit();
+      expect(mockManagementService.updateDeviceDetails).toHaveBeenCalledWith(7, { systemName: 'Halo 5 kW', model: null });
+      expect((app.selectedDevice() as any).systemName).toBe('Halo 5 kW');
+      expect(app.isEditingDevice()).toBe(false);
+
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+      app.toggleDeviceStatus();
+      expect(mockManagementService.setDeviceStatus).not.toHaveBeenCalled();
+      confirm.mockReturnValue(true);
+      mockManagementService.setDeviceStatus.mockReturnValue(of({ success: true, data: { id: 7, systemName: 'Halo 5 kW', status: 'INACTIVE' } }));
+      app.toggleDeviceStatus();
+      expect(mockManagementService.setDeviceStatus).toHaveBeenCalledWith(7, 'INACTIVE');
+      expect((app.selectedDevice() as any).status).toBe('INACTIVE');
+
+      mockManagementService.deleteDevice.mockReturnValue(of({ success: true, data: null }));
+      app.deleteSelectedDevice();
+      expect(mockManagementService.deleteDevice).toHaveBeenCalledWith(7);
+      expect(app.selectedDevice()).toBeNull();
+      confirm.mockRestore();
+    });
+
+    it('a failed device delete keeps the page open and shows why', () => {
+      mockAuthService.isAuthenticated.set(true);
+      app.selectedDevice.set({ id: 7, status: 'ACTIVE' } as any);
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+      mockManagementService.deleteDevice.mockReturnValue(
+        throwError(() => ({ status: 409, error: { message: 'Deactivate the device first, then delete it.' } })));
+      app.deleteSelectedDevice();
+      expect(app.deviceManageError()).toContain('Deactivate the device first');
+      expect(app.selectedDevice()).not.toBeNull();
+      confirm.mockRestore();
+    });
+
+    it('HYKON admin can manage a distributor and its branches', () => {
+      mockAuthService.isAuthenticated.set(true);
+      mockAuthService.currentUser.set({ id: 1, name: 'HYKON', email: 'hykon_admin@gmail.com', role: 'HYKON_ADMIN', status: 'ACTIVE' });
+      const dist: any = {
+        id: 3, distributorCode: 'DIST-TCR-01', name: 'Thrissur Distributor', status: 'ACTIVE', state: 'Kerala', district: 'Thrissur',
+        administrator: null,
+        branches: [{ id: 11, branchCode: 'BR-OLLUR-01', name: 'Ollur', location: 'Ollur', status: 'ACTIVE', devices: [], pincode: null }]
+      };
+      const refreshed = { ...dist, name: 'Thrissur Distributors', branches: [] };
+      mockManagementService.getDistributorDirectory.mockReturnValue(of({ success: true, data: [refreshed] }));
+
+      app.openManageDistributor(dist);
+      expect(app.manageDistName()).toBe('Thrissur Distributor');
+
+      app.manageDistName.set(' ');
+      app.saveManagedDistributor();
+      expect(app.manageError()).toBe('Distributor name is required.');
+
+      app.manageDistName.set('Thrissur Distributors');
+      mockManagementService.updateDistributor.mockReturnValue(of({ success: true, data: {} }));
+      app.saveManagedDistributor();
+      expect(mockManagementService.updateDistributor).toHaveBeenCalledWith(3, { name: 'Thrissur Distributors', state: 'Kerala', district: 'Thrissur' });
+      expect(app.manageDistributor()?.name).toBe('Thrissur Distributors');
+
+      app.startEditBranch(dist.branches[0]);
+      app.branchEditPincode.set('12');
+      app.saveManagedBranch();
+      expect(app.manageError()).toBe('PIN code must be exactly 6 digits.');
+      app.branchEditPincode.set('680306');
+      mockManagementService.updateBranch.mockReturnValue(of({ success: true, data: {} }));
+      app.saveManagedBranch();
+      expect(mockManagementService.updateBranch).toHaveBeenCalledWith(11, { name: 'Ollur', location: 'Ollur', address: null, pincode: '680306' });
+
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+      mockManagementService.deleteBranch.mockReturnValue(of({ success: true, data: { message: 'Branch BR-OLLUR-01 deleted.', loginRemoved: false, loginDisabled: false } }));
+      app.deleteManagedBranch(dist.branches[0]);
+      expect(mockManagementService.deleteBranch).toHaveBeenCalledWith(11);
+      expect(app.manageSuccess()).toContain('deleted');
+
+      mockManagementService.deleteDistributor.mockReturnValue(of({ success: true, data: { message: 'Distributor DIST-TCR-01 deleted.', loginRemoved: true, loginDisabled: false } }));
+      app.deleteManagedDistributor();
+      expect(mockManagementService.deleteDistributor).toHaveBeenCalledWith(3);
+      expect(app.manageDistributor()).toBeNull();
+      confirm.mockRestore();
     });
 
     it('other roles never load the enquiries', () => {

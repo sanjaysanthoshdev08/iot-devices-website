@@ -2306,6 +2306,7 @@
                   <th>Branches</th>
                   <th>Total Devices</th>
                   <th>Status</th>
+                  <th *ngIf="isHykonAdminRole()"></th>
                 </tr>
               </thead>
               <tbody>
@@ -2326,6 +2327,10 @@
                   <td>{{ dist.branches.length }}</td>
                   <td>{{ distributorDeviceCount(dist) }}</td>
                   <td><span class="dist-status-badge" [class.status-active]="dist.status === 'ACTIVE'">{{ dist.status }}</span></td>
+                  <td *ngIf="isHykonAdminRole()">
+                    <button type="button" class="btn-modal-cancel" (click)="openManageDistributor(dist)"
+                      style="padding:4px 10px; font-size:0.75rem; white-space:nowrap;">Manage</button>
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -2799,6 +2804,99 @@
   </div>
 
   <!-- ADD DISTRIBUTOR (with its own login) MODAL DIALOG - overseeing Distributor Admin -->
+  <!-- Manage distributor and its branches (HYKON administrator) -->
+  <div class="system-modal-backdrop" *ngIf="isAuthenticated() && isHykonAdminRole() && manageDistributor() as md"
+    (click)="closeManageDistributor()">
+    <div class="system-modal-card dist-register-modal ref-style-modal" (click)="$event.stopPropagation()" role="dialog"
+      aria-modal="true" aria-labelledby="manage-dist-title" style="max-height:90vh; overflow:auto;">
+      <div class="modal-card-header">
+        <h3 id="manage-dist-title" class="modal-card-title">Manage <span>Distributor</span></h3>
+        <p class="ref-modal-sub">{{ md.distributorCode }}. The code cannot be changed.</p>
+        <button type="button" class="modal-close-btn" (click)="closeManageDistributor()" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-form">
+        <div class="modal-error-alert" *ngIf="manageError()"><span>{{ manageError() }}</span></div>
+        <div class="modal-notice-banner" *ngIf="manageSuccess()" style="color:#22c55e;"><span>{{ manageSuccess() }}</span></div>
+
+        <div class="modal-field">
+          <label class="modal-label" for="mdName">Distributor name</label>
+          <input id="mdName" type="text" class="modal-input" maxlength="150"
+            [ngModel]="manageDistName()" (ngModelChange)="manageDistName.set($event)" name="mdName" />
+        </div>
+        <div class="modal-field">
+          <label class="modal-label" for="mdState">State</label>
+          <input id="mdState" type="text" class="modal-input" maxlength="100"
+            [ngModel]="manageDistState()" (ngModelChange)="manageDistState.set($event)" name="mdState" />
+        </div>
+        <div class="modal-field">
+          <label class="modal-label" for="mdDistrict">District</label>
+          <input id="mdDistrict" type="text" class="modal-input" maxlength="100"
+            [ngModel]="manageDistDistrict()" (ngModelChange)="manageDistDistrict.set($event)" name="mdDistrict" />
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 16px;">
+          <button type="button" class="btn-modal-submit" (click)="saveManagedDistributor()"
+            [disabled]="isManageSubmitting()" style="padding:8px 14px;">
+            {{ isManageSubmitting() ? 'Please wait...' : 'Save changes' }}
+          </button>
+          <button type="button" (click)="deleteManagedDistributor()"
+            [disabled]="isManageSubmitting() || md.branches.length > 0"
+            [title]="md.branches.length > 0 ? 'Delete its branches first' : 'Delete this distributor'"
+            style="padding:8px 14px; background:rgba(239,68,68,0.2); border:1px solid rgba(239,68,68,0.4); border-radius:6px; color:#f87171; cursor:pointer;">
+            Delete distributor
+          </button>
+        </div>
+
+        <div style="font-size:0.9rem; font-weight:600; color:#cbd5e1; margin-bottom:6px;">Branches ({{ md.branches.length }})</div>
+        <div *ngIf="md.branches.length === 0" style="font-size:0.8rem; color:#8ba2c4;">No branches.</div>
+
+        <div *ngFor="let b of md.branches"
+          style="background:rgba(0,0,0,0.25); border-radius:6px; padding:8px 10px; margin-bottom:8px; font-size:0.8rem;">
+          <div *ngIf="editingBranchId() !== b.id" style="display:flex; justify-content:space-between; gap:8px; align-items:center; flex-wrap:wrap;">
+            <div style="color:#e2e8f0;">
+              <strong>{{ b.name }}</strong> <code>{{ b.branchCode }}</code><br />
+              <span style="color:#8ba2c4;">{{ b.location }} · {{ b.devices.length }} device(s)</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-modal-cancel" (click)="startEditBranch(b)"
+                [disabled]="isManageSubmitting()" style="padding:4px 10px; font-size:0.75rem;">Edit</button>
+              <button type="button" (click)="deleteManagedBranch(b)"
+                [disabled]="isManageSubmitting() || b.devices.length > 0"
+                [title]="b.devices.length > 0 ? 'Delete its devices first' : 'Delete this branch'"
+                style="padding:4px 10px; font-size:0.75rem; background:rgba(239,68,68,0.2); border:1px solid rgba(239,68,68,0.4); border-radius:4px; color:#f87171; cursor:pointer;">Delete</button>
+            </div>
+          </div>
+
+          <div *ngIf="editingBranchId() === b.id" style="display:flex; flex-direction:column; gap:6px;">
+            <input type="text" class="modal-input" placeholder="Branch name" maxlength="150"
+              [ngModel]="branchEditName()" (ngModelChange)="branchEditName.set($event)" name="beName"
+              style="font-size:0.8rem; padding:6px 10px;" />
+            <input type="text" class="modal-input" placeholder="Location" maxlength="150"
+              [ngModel]="branchEditLocation()" (ngModelChange)="branchEditLocation.set($event)" name="beLoc"
+              style="font-size:0.8rem; padding:6px 10px;" />
+            <input type="text" class="modal-input" placeholder="Official address (leave empty to clear)" maxlength="255"
+              [ngModel]="branchEditAddress()" (ngModelChange)="branchEditAddress.set($event)" name="beAddr"
+              style="font-size:0.8rem; padding:6px 10px;" />
+            <input type="text" class="modal-input" placeholder="PIN code (6 digits)" maxlength="6"
+              [ngModel]="branchEditPincode()" (ngModelChange)="branchEditPincode.set($event)" name="bePin"
+              style="font-size:0.8rem; padding:6px 10px;" />
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-modal-submit" (click)="saveManagedBranch()"
+                [disabled]="isManageSubmitting()" style="padding:6px 12px; font-size:0.8rem;">Save branch</button>
+              <button type="button" class="btn-modal-cancel" (click)="cancelEditBranch()"
+                style="padding:6px 12px; font-size:0.8rem;">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="system-modal-backdrop" *ngIf="isAuthenticated() && isNewDistModalOpen()" (click)="closeNewDistModal()">
     <div class="system-modal-card dist-register-modal ref-style-modal" (click)="$event.stopPropagation()" role="dialog"
       aria-modal="true" aria-labelledby="new-dist-modal-title">
@@ -3370,6 +3468,57 @@
             <div *ngIf="dev.customerEmails && dev.customerEmails.length >= 3"
               style="font-size:0.75rem; color:#8ba2c4; font-style:italic;">
               Device has reached the maximum of 3 authorized customer accounts.
+            </div>
+          </div>
+
+          <!-- Manage device: edit details, activate / deactivate, delete (administrators) -->
+          <div *ngIf="isHykonAdminRole() || isDistributorRole() || isBranchAdminRole()" class="device-manage-mgmt"
+            style="margin-top:1.25rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.1);">
+            <div style="font-size:0.85rem; font-weight:600; color:#cbd5e1; margin-bottom:0.25rem;">Manage device</div>
+            <div style="font-size:0.75rem; color:#8ba2c4; margin-bottom:0.75rem;">
+              Status: <strong [style.color]="dev.status === 'INACTIVE' ? '#f87171' : '#22c55e'">{{ dev.status }}</strong>.
+              The Device ID and serial number cannot be changed.
+            </div>
+
+            <div class="modal-error-alert" *ngIf="deviceManageError()" style="margin-bottom:0.75rem;">
+              <span>{{ deviceManageError() }}</span>
+            </div>
+            <div class="modal-notice-banner" *ngIf="deviceManageSuccess()" style="margin-bottom:0.75rem; color:#22c55e;">
+              <span>{{ deviceManageSuccess() }}</span>
+            </div>
+
+            <div *ngIf="isEditingDevice()" style="display:flex; flex-direction:column; gap:8px; margin-bottom:0.75rem;">
+              <input type="text" class="modal-input" placeholder="System name" maxlength="150"
+                [ngModel]="deviceEditName()" (ngModelChange)="deviceEditName.set($event)"
+                style="font-size:0.8rem; padding:6px 10px;" />
+              <input type="text" class="modal-input" placeholder="Model (optional)" maxlength="100"
+                [ngModel]="deviceEditModel()" (ngModelChange)="deviceEditModel.set($event)"
+                style="font-size:0.8rem; padding:6px 10px;" />
+              <div style="display:flex; gap:8px;">
+                <button type="button" class="btn-modal-submit" (click)="saveDeviceEdit()"
+                  [disabled]="isDeviceManageSubmitting()" style="padding:6px 12px; font-size:0.8rem;">
+                  {{ isDeviceManageSubmitting() ? 'Saving...' : 'Save changes' }}
+                </button>
+                <button type="button" class="btn-modal-cancel" (click)="cancelDeviceEdit()"
+                  style="padding:6px 12px; font-size:0.8rem;">Cancel</button>
+              </div>
+            </div>
+
+            <div *ngIf="!isEditingDevice()" style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-modal-cancel" (click)="beginDeviceEdit()"
+                [disabled]="isDeviceManageSubmitting()" style="padding:6px 12px; font-size:0.8rem;">Edit details</button>
+              <button type="button" class="btn-modal-cancel" (click)="toggleDeviceStatus()"
+                [disabled]="isDeviceManageSubmitting()" style="padding:6px 12px; font-size:0.8rem;">
+                {{ dev.status === 'INACTIVE' ? 'Activate device' : 'Deactivate device' }}
+              </button>
+              <button type="button" *ngIf="isHykonAdminRole() && dev.status === 'INACTIVE'" (click)="deleteSelectedDevice()"
+                [disabled]="isDeviceManageSubmitting()"
+                style="padding:6px 12px; font-size:0.8rem; background:rgba(239,68,68,0.2); border:1px solid rgba(239,68,68,0.4); border-radius:4px; color:#f87171; cursor:pointer;">
+                Delete device
+              </button>
+            </div>
+            <div *ngIf="isHykonAdminRole() && dev.status !== 'INACTIVE'" style="margin-top:6px; font-size:0.72rem; color:#64748b;">
+              To delete a device, deactivate it first.
             </div>
           </div>
 

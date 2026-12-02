@@ -719,6 +719,267 @@ export class App implements AfterViewInit, OnDestroy {
     });
   }
 
+  // ---- Manage device: edit details, activate/deactivate, delete (administrators) ----
+  isEditingDevice = signal(false);
+  deviceEditName = signal('');
+  deviceEditModel = signal('');
+  deviceManageError = signal('');
+  deviceManageSuccess = signal('');
+  isDeviceManageSubmitting = signal(false);
+
+  beginDeviceEdit() {
+    const dev = this.selectedDevice();
+    if (!dev) return;
+    this.deviceEditName.set(dev.systemName ?? '');
+    this.deviceEditModel.set(dev.model ?? '');
+    this.deviceManageError.set('');
+    this.deviceManageSuccess.set('');
+    this.isEditingDevice.set(true);
+  }
+
+  cancelDeviceEdit() {
+    this.isEditingDevice.set(false);
+  }
+
+  saveDeviceEdit() {
+    const dev = this.selectedDevice();
+    if (!dev || this.isDeviceManageSubmitting()) return;
+    const name = this.deviceEditName().trim();
+    if (!name) {
+      this.deviceManageError.set('System name is required.');
+      return;
+    }
+    this.deviceManageError.set('');
+    this.isDeviceManageSubmitting.set(true);
+    this.managementService.updateDeviceDetails(dev.id, {
+      systemName: name,
+      model: this.deviceEditModel().trim() || null
+    }).subscribe({
+      next: (res) => {
+        this.isDeviceManageSubmitting.set(false);
+        this.isEditingDevice.set(false);
+        this.deviceManageSuccess.set('Device details saved.');
+        this.selectedDevice.set(res.data);
+        this.loadSystems(this.currentPage());
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isDeviceManageSubmitting.set(false);
+        this.deviceManageError.set(this.extractErrorMessage(err, 'Could not save the device.'));
+      }
+    });
+  }
+
+  toggleDeviceStatus() {
+    const dev = this.selectedDevice();
+    if (!dev || this.isDeviceManageSubmitting()) return;
+    const turnOff = dev.status !== 'INACTIVE';
+    const question = turnOff
+      ? 'Deactivate this device? It will stop accepting readings until it is activated again.'
+      : 'Activate this device again?';
+    if (!window.confirm(question)) return;
+    this.deviceManageError.set('');
+    this.deviceManageSuccess.set('');
+    this.isDeviceManageSubmitting.set(true);
+    this.managementService.setDeviceStatus(dev.id, turnOff ? 'INACTIVE' : 'ACTIVE').subscribe({
+      next: (res) => {
+        this.isDeviceManageSubmitting.set(false);
+        this.deviceManageSuccess.set(turnOff ? 'Device deactivated.' : 'Device activated.');
+        this.selectedDevice.set(res.data);
+        this.loadSystems(this.currentPage());
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isDeviceManageSubmitting.set(false);
+        this.deviceManageError.set(this.extractErrorMessage(err, 'Could not change the device status.'));
+      }
+    });
+  }
+
+  deleteSelectedDevice() {
+    const dev = this.selectedDevice();
+    if (!dev || this.isDeviceManageSubmitting()) return;
+    if (!window.confirm(
+      'Permanently delete this device with all its readings, keys and customer access? This cannot be undone.')) {
+      return;
+    }
+    this.deviceManageError.set('');
+    this.isDeviceManageSubmitting.set(true);
+    this.managementService.deleteDevice(dev.id).subscribe({
+      next: () => {
+        this.isDeviceManageSubmitting.set(false);
+        this.closeDeviceDetailsModal();
+        this.loadSystems(this.currentPage());
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isDeviceManageSubmitting.set(false);
+        this.deviceManageError.set(this.extractErrorMessage(err, 'Could not delete the device.'));
+      }
+    });
+  }
+
+  private resetDeviceManage() {
+    this.isEditingDevice.set(false);
+    this.deviceManageError.set('');
+    this.deviceManageSuccess.set('');
+  }
+
+  // ---- Manage distributor and its branches (HYKON administrator, Accounts page) ----
+  manageDistributor = signal<DirectoryDistributor | null>(null);
+  manageDistName = signal('');
+  manageDistState = signal('');
+  manageDistDistrict = signal('');
+  editingBranchId = signal<number | null>(null);
+  branchEditName = signal('');
+  branchEditLocation = signal('');
+  branchEditAddress = signal('');
+  branchEditPincode = signal('');
+  manageError = signal('');
+  manageSuccess = signal('');
+  isManageSubmitting = signal(false);
+
+  openManageDistributor(dist: DirectoryDistributor) {
+    this.manageDistributor.set(dist);
+    this.manageDistName.set(dist.name);
+    this.manageDistState.set(dist.state ?? '');
+    this.manageDistDistrict.set(dist.district ?? '');
+    this.editingBranchId.set(null);
+    this.manageError.set('');
+    this.manageSuccess.set('');
+  }
+
+  closeManageDistributor() {
+    this.manageDistributor.set(null);
+    this.editingBranchId.set(null);
+  }
+
+  /** After any change, refresh the table and the open window from the server's copy. */
+  private refreshManagedDistributor() {
+    const open = this.manageDistributor();
+    this.managementService.getDistributorDirectory().subscribe({
+      next: (res) => {
+        const list = res.data || [];
+        this.distributorDirectory.set(list);
+        if (open) {
+          const fresh = list.find(d => d.id === open.id) ?? null;
+          this.manageDistributor.set(fresh);
+        }
+      },
+      error: () => { /* the table keeps its previous rows; the message above already told the result */ }
+    });
+  }
+
+  saveManagedDistributor() {
+    const dist = this.manageDistributor();
+    if (!dist || this.isManageSubmitting()) return;
+    if (!this.manageDistName().trim()) {
+      this.manageError.set('Distributor name is required.');
+      return;
+    }
+    this.manageError.set('');
+    this.manageSuccess.set('');
+    this.isManageSubmitting.set(true);
+    this.managementService.updateDistributor(dist.id, {
+      name: this.manageDistName().trim(),
+      state: this.manageDistState().trim() || null,
+      district: this.manageDistDistrict().trim() || null
+    }).subscribe({
+      next: () => {
+        this.isManageSubmitting.set(false);
+        this.manageSuccess.set('Distributor saved.');
+        this.refreshManagedDistributor();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isManageSubmitting.set(false);
+        this.manageError.set(this.extractErrorMessage(err, 'Could not save the distributor.'));
+      }
+    });
+  }
+
+  deleteManagedDistributor() {
+    const dist = this.manageDistributor();
+    if (!dist || this.isManageSubmitting()) return;
+    if (!window.confirm(`Delete distributor "${dist.name}" (${dist.distributorCode})? This cannot be undone.`)) return;
+    this.manageError.set('');
+    this.isManageSubmitting.set(true);
+    this.managementService.deleteDistributor(dist.id).subscribe({
+      next: (res) => {
+        this.isManageSubmitting.set(false);
+        this.closeManageDistributor();
+        this.loadDistributorDirectory();
+        this.manageSuccess.set(res.data?.message ?? 'Distributor deleted.');
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isManageSubmitting.set(false);
+        this.manageError.set(this.extractErrorMessage(err, 'Could not delete the distributor.'));
+      }
+    });
+  }
+
+  startEditBranch(branch: { id: number; name: string; location: string; pincode?: string | null }) {
+    this.editingBranchId.set(branch.id);
+    this.branchEditName.set(branch.name);
+    this.branchEditLocation.set(branch.location);
+    this.branchEditAddress.set('');
+    this.branchEditPincode.set(branch.pincode ?? '');
+    this.manageError.set('');
+    this.manageSuccess.set('');
+  }
+
+  cancelEditBranch() {
+    this.editingBranchId.set(null);
+  }
+
+  saveManagedBranch() {
+    const id = this.editingBranchId();
+    if (id === null || this.isManageSubmitting()) return;
+    const name = this.branchEditName().trim();
+    const location = this.branchEditLocation().trim();
+    const pin = this.branchEditPincode().trim();
+    if (!name || !location) {
+      this.manageError.set('Branch name and location are required.');
+      return;
+    }
+    if (pin && !/^[0-9]{6}$/.test(pin)) {
+      this.manageError.set('PIN code must be exactly 6 digits.');
+      return;
+    }
+    this.manageError.set('');
+    this.manageSuccess.set('');
+    this.isManageSubmitting.set(true);
+    this.managementService.updateBranch(id, {
+      name, location, address: this.branchEditAddress().trim() || null, pincode: pin || null
+    }).subscribe({
+      next: () => {
+        this.isManageSubmitting.set(false);
+        this.editingBranchId.set(null);
+        this.manageSuccess.set('Branch saved.');
+        this.refreshManagedDistributor();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isManageSubmitting.set(false);
+        this.manageError.set(this.extractErrorMessage(err, 'Could not save the branch.'));
+      }
+    });
+  }
+
+  deleteManagedBranch(branch: { id: number; name: string; branchCode: string }) {
+    if (this.isManageSubmitting()) return;
+    if (!window.confirm(`Delete branch "${branch.name}" (${branch.branchCode})? This cannot be undone.`)) return;
+    this.manageError.set('');
+    this.manageSuccess.set('');
+    this.isManageSubmitting.set(true);
+    this.managementService.deleteBranch(branch.id).subscribe({
+      next: (res) => {
+        this.isManageSubmitting.set(false);
+        this.manageSuccess.set(res.data?.message ?? 'Branch deleted.');
+        this.refreshManagedDistributor();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isManageSubmitting.set(false);
+        this.manageError.set(this.extractErrorMessage(err, 'Could not delete the branch.'));
+      }
+    });
+  }
+
   // ---- Add-device progress messages (shown on the device page while the device connects) ----
   private waitedForDevice = false;
   readonly deviceJustConnected = signal(false);
@@ -1933,6 +2194,7 @@ export class App implements AfterViewInit, OnDestroy {
     this.isDetailLoading.set(false);
     this.clearConnectionResults();
     this.resetConnectionProgress();
+    this.resetDeviceManage();
   }
 
   extractErrorMessage(err: HttpErrorResponse, fallback: string): string {

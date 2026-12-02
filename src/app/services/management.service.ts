@@ -198,6 +198,13 @@ export interface DeviceActivationCode {
   expiresAt: string;
 }
 
+/** Result of deleting a branch or distributor. */
+export interface DeleteRecordResult {
+  message: string;
+  loginRemoved: boolean;
+  loginDisabled: boolean;
+}
+
 /** The website contact (enquiry) form. */
 export interface ContactEnquiryRequest {
   firstName: string;
@@ -376,6 +383,47 @@ export class ManagementService {
       `${REGISTER_DEVICE_URL}/${deviceId}/customers`,
       { customerEmail }
     );
+  }
+
+  /** Edit a device's name and model. POST /api/v1/management/devices/{id}/details */
+  updateDeviceDetails(
+    deviceId: number | string, details: { systemName: string; model: string | null }
+  ): Observable<ApiResponse<DeviceResponse>> {
+    return this.http.post<ApiResponse<DeviceResponse>>(`${REGISTER_DEVICE_URL}/${deviceId}/details`, details);
+  }
+
+  /** Activate or deactivate a device. POST /api/v1/management/devices/{id}/status */
+  setDeviceStatus(deviceId: number | string, status: 'ACTIVE' | 'INACTIVE'): Observable<ApiResponse<DeviceResponse>> {
+    return this.http.post<ApiResponse<DeviceResponse>>(`${REGISTER_DEVICE_URL}/${deviceId}/status`, { status });
+  }
+
+  /** HYKON admin: permanently delete an inactive device. DELETE /api/v1/admin/devices/{id} */
+  deleteDevice(deviceId: number | string): Observable<ApiResponse<null>> {
+    return this.http.delete<ApiResponse<null>>(`http://localhost:8080/api/v1/admin/devices/${deviceId}`);
+  }
+
+  /** HYKON admin: edit a distributor. PUT /api/v1/admin/distributors/{id} */
+  updateDistributor(
+    id: number, body: { name: string; state: string | null; district: string | null }
+  ): Observable<ApiResponse<unknown>> {
+    return this.http.put<ApiResponse<unknown>>(`${DISTRIBUTOR_DIRECTORY_URL}/${id}`, body);
+  }
+
+  /** HYKON admin: delete an empty distributor. DELETE /api/v1/admin/distributors/{id} */
+  deleteDistributor(id: number): Observable<ApiResponse<DeleteRecordResult>> {
+    return this.http.delete<ApiResponse<DeleteRecordResult>>(`${DISTRIBUTOR_DIRECTORY_URL}/${id}`);
+  }
+
+  /** HYKON admin: edit a branch. PUT /api/v1/admin/branches/{id} */
+  updateBranch(
+    id: number, body: { name: string; location: string; address: string | null; pincode: string | null }
+  ): Observable<ApiResponse<unknown>> {
+    return this.http.put<ApiResponse<unknown>>(`http://localhost:8080/api/v1/admin/branches/${id}`, body);
+  }
+
+  /** HYKON admin: delete a branch that has no devices. DELETE /api/v1/admin/branches/{id} */
+  deleteBranch(id: number): Observable<ApiResponse<DeleteRecordResult>> {
+    return this.http.delete<ApiResponse<DeleteRecordResult>>(`http://localhost:8080/api/v1/admin/branches/${id}`);
   }
 
   /** Public: send a message from the website contact form. POST /api/v1/public/enquiries */
