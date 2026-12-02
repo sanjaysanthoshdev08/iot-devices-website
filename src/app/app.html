@@ -3225,85 +3225,65 @@
                   }}</span>
               </div>
 
-              <div class="monitor-flow">
-                <svg class="monitor-flow-lines" viewBox="0 0 600 440" preserveAspectRatio="none" aria-hidden="true">
-                  <!-- faint tracks under the moving flow -->
-                  <path class="flow-track" d="M300 208 V39" />
-                  <path class="flow-track" d="M300 208 C300 272 120 262 120 318" />
-                  <path class="flow-track" d="M300 208 C300 272 480 262 480 318" />
-                  <!-- live flow (same bindings as before) -->
-                  <path class="flow-grid" d="M300 208 V39"
-                    [class.telemetry-flow-active]="telemetryFlowDirection('grid') !== 'none'"
-                    [class.telemetry-flow-reverse]="telemetryFlowDirection('grid') === 'reverse'" />
-                  <path class="flow-battery" d="M300 208 C300 272 120 262 120 318"
-                    [class.telemetry-flow-active]="telemetryFlowDirection('battery') !== 'none'"
-                    [class.telemetry-flow-reverse]="telemetryFlowDirection('battery') === 'reverse'" />
-                  <path class="flow-load" d="M300 208 C300 272 480 262 480 318"
-                    [class.telemetry-flow-active]="telemetryFlowDirection('load') !== 'none'"
-                    [class.telemetry-flow-reverse]="telemetryFlowDirection('load') === 'reverse'" />
-                </svg>
-
-                <div class="monitor-node monitor-grid" [class.node-active]="telemetryFlowDirection('grid') !== 'none'">
-                  <span class="monitor-node-icon" aria-hidden="true">
-                    <svg viewBox="0 0 48 48">
-                      <path
-                        d="M24 5L12 43M24 5l12 38M9 17h30M6 27h36M16 43h16M18 12h12M17 34h14M17 17l14 10M31 17L17 27" />
-                    </svg>
-                  </span>
-                  <strong>Grid</strong>
-                  <span class="monitor-node-value">{{ telemetryValue(telemetry.reading()?.grid.inputPowerW) }}
-                    <small>W</small></span>
-                  <small>{{ telemetryFlowLabel('grid') }}</small>
-                  <span class="monitor-node-chip" *ngIf="telemetry.reading()?.grid?.present !== null && telemetry.reading()?.grid?.present !== undefined"
-                    [class.chip-on]="telemetry.reading()?.grid?.present === true"
-                    [class.chip-off]="telemetry.reading()?.grid?.present === false">
-                    {{ telemetry.reading()?.grid?.present ? 'Mains on' : 'Mains off' }}
-                  </span>
+              <div class="monitor-flow monitor-scene">
+                <div class="scene-stage">
+                  <img class="scene-bg" src="assets/energy-house.webp" alt="" />
+                  <svg class="scene-lines" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                      <marker id="sceneArrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4"
+                        orient="auto-start-reverse">
+                        <path d="M0 0 L10 5 L0 10 z" fill="#22e5e5" />
+                      </marker>
+                    </defs>
+                    <!-- Grid link: starts at the inverter; importing runs toward the inverter -->
+                    <path class="scene-line scene-base" d="M735 527 H622 Q598 527 598 551 V608 Q598 632 574 632 H215"
+                      [class.line-on]="telemetryFlowDirection('grid') !== 'none'"
+                      [class.arrow-end]="telemetryFlowDirection('grid') === 'forward'"
+                      [class.arrow-start]="telemetryFlowDirection('grid') === 'reverse'" />
+                    <path class="scene-line scene-pulse" d="M735 527 H622 Q598 527 598 551 V608 Q598 632 574 632 H215"
+                      [class.telemetry-flow-active]="telemetryFlowDirection('grid') !== 'none'"
+                      [class.telemetry-flow-reverse]="telemetryFlowDirection('grid') === 'reverse'" />
+                    <!-- Load link: inverter to the home -->
+                    <path class="scene-line scene-base" d="M875 543 H1185"
+                      [class.line-on]="telemetryFlowDirection('load') !== 'none'"
+                      [class.arrow-end]="telemetryFlowDirection('load') === 'forward'"
+                      [class.arrow-start]="telemetryFlowDirection('load') === 'reverse'" />
+                    <path class="scene-line scene-pulse" d="M875 543 H1185"
+                      [class.telemetry-flow-active]="telemetryFlowDirection('load') !== 'none'"
+                      [class.telemetry-flow-reverse]="telemetryFlowDirection('load') === 'reverse'" />
+                    <!-- Battery link: charging runs down into the battery -->
+                    <path class="scene-line scene-base" d="M813 575 V640"
+                      [class.line-on]="telemetryFlowDirection('battery') !== 'none'"
+                      [class.arrow-end]="telemetryFlowDirection('battery') === 'forward'"
+                      [class.arrow-start]="telemetryFlowDirection('battery') === 'reverse'" />
+                    <path class="scene-line scene-pulse" d="M813 575 V640"
+                      [class.telemetry-flow-active]="telemetryFlowDirection('battery') !== 'none'"
+                      [class.telemetry-flow-reverse]="telemetryFlowDirection('battery') === 'reverse'" />
+                  </svg>
+                  <div class="scene-title"><i aria-hidden="true"></i>Energy flow</div>
+                  <div class="scene-tag" *ngIf="telemetry.reading() as r">{{ r.simulated ? 'Demo data' : 'Live data' }}</div>
                 </div>
 
-                <div class="monitor-node monitor-inverter" [class.node-active]="telemetry.connectionStatus() === 'ONLINE'">
-                  <span class="monitor-node-icon" aria-hidden="true">
-                    <svg viewBox="0 0 48 48">
-                      <rect x="12" y="5" width="24" height="38" rx="4" />
-                      <path d="M18 13h12M18 18h12M26 24l-6 8h6l-4 7" />
-                    </svg>
-                  </span>
-                  <strong>Inverter / UPS</strong>
-                  <small>{{ dev.model || 'Model not specified' }}</small>
-                </div>
-
-                <div class="monitor-node monitor-battery" [class.node-active]="telemetryFlowDirection('battery') !== 'none'">
-                  <span class="monitor-node-icon" aria-hidden="true">
-                    <svg viewBox="0 0 48 48">
-                      <rect x="9" y="10" width="30" height="32" rx="4" />
-                      <path d="M18 10V6h12v4M26 16l-8 12h8l-4 9" />
-                    </svg>
-                  </span>
-                  <strong>Battery</strong>
-                  <span class="monitor-node-value">{{ telemetryValue(telemetry.reading()?.battery.socPercent) }}
-                    <small>%</small></span>
-                  <span class="monitor-level" aria-hidden="true"
-                    [class.level-low]="(telemetry.reading()?.battery?.socPercent ?? 100) < 30"
-                    [class.level-mid]="(telemetry.reading()?.battery?.socPercent ?? 100) >= 30 && (telemetry.reading()?.battery?.socPercent ?? 100) < 60">
-                    <i [style.width.%]="telemetry.reading()?.battery?.socPercent ?? 0"></i>
-                  </span>
-                  <small>{{ telemetryFlowLabel('battery') }}</small>
-                </div>
-
-                <div class="monitor-node monitor-load" [class.node-active]="telemetryFlowDirection('load') !== 'none'">
-                  <span class="monitor-node-icon" aria-hidden="true">
-                    <svg viewBox="0 0 48 48">
-                      <path d="M5 23L24 7l19 16M10 20v22h28V20M20 42V28h8v14" />
-                    </svg>
-                  </span>
-                  <strong>Load</strong>
-                  <span class="monitor-node-value">{{ telemetryValue(telemetry.reading()?.load.outputPowerW) }}
-                    <small>W</small></span>
-                  <span class="monitor-level level-load" aria-hidden="true"
-                    [class.level-high]="(telemetry.reading()?.load?.loadPercent ?? 0) >= 85">
-                    <i [style.width.%]="telemetry.reading()?.load?.loadPercent ?? 0"></i>
-                  </span>
-                  <small>{{ telemetryFlowLabel('load') }}</small>
+                <div class="scene-labels">
+                  <div class="scene-pill pill-grid" [class.pill-active]="telemetryFlowDirection('grid') !== 'none'"
+                    [class.pill-off]="telemetry.reading()?.grid?.present === false">
+                    <strong>Grid · {{ telemetryValue(telemetry.reading()?.grid.inputPowerW) }} W</strong>
+                    <small>{{ telemetry.reading()?.grid?.present === false ? 'Mains off' : telemetryFlowLabel('grid') }}</small>
+                  </div>
+                  <div class="scene-pill pill-inverter" [class.pill-active]="telemetry.connectionStatus() === 'ONLINE'">
+                    <strong>Inverter / UPS</strong>
+                    <small>{{ dev.model || 'Model not specified' }}<ng-container *ngIf="telemetry.reading() as r"> · {{ r.operatingMode }}</ng-container></small>
+                  </div>
+                  <div class="scene-pill pill-load" [class.pill-active]="telemetryFlowDirection('load') !== 'none'">
+                    <strong>Home Load · {{ telemetryValue(telemetry.reading()?.load.outputPowerW) }} W</strong>
+                    <small>{{ telemetryFlowLabel('load') }}<ng-container *ngIf="telemetry.reading()?.load?.loadPercent !== null && telemetry.reading()?.load?.loadPercent !== undefined"> · {{ telemetryValue(telemetry.reading()?.load?.loadPercent) }}%</ng-container></small>
+                  </div>
+                  <div class="scene-pill pill-battery" [class.pill-active]="telemetryFlowDirection('battery') !== 'none'"
+                    [class.pill-low]="(telemetry.reading()?.battery?.socPercent ?? 100) < 30">
+                    <strong>Battery · {{ telemetryValue(telemetry.reading()?.battery.socPercent) }}%</strong>
+                    <small>{{ telemetryFlowLabel('battery') }}</small>
+                    <span class="scene-bar" aria-hidden="true"><i [style.width.%]="telemetry.reading()?.battery?.socPercent ?? 0"></i></span>
+                  </div>
                 </div>
               </div>
             </section>

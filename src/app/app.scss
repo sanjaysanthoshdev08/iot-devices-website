@@ -10085,200 +10085,195 @@
 }
 
 
-/* ===== Device monitoring: Energy flow redesign (visual only; data bindings unchanged) ===== */
+/* ===== Device monitoring: Energy flow on the house picture (visual only; data bindings unchanged) ===== */
 .device-monitor-workspace {
   .monitor-flow-panel {
-    background:
-      radial-gradient(70% 55% at 50% 42%, rgba(34, 211, 238, 0.08), transparent 70%),
-      #0f1823;
+    align-self: start;
+    padding: 0;
+    overflow: hidden;
+    background: #0b1119;
     border-color: #1f3044;
   }
 
-  .monitor-flow {
-    height: 720px;
-  }
-
-  /* ---- lines: faint track + glowing colour-coded flow ---- */
-  .monitor-flow-lines {
-    z-index: 1;
-    overflow: visible;
-
-    path {
-      fill: none;
-      stroke-linecap: round;
-      vector-effect: non-scaling-stroke;
-    }
-
-    path.flow-track {
-      stroke: #1b2a3b;
-      stroke-width: 8;
-      stroke-dasharray: none;
-    }
-
-    path.flow-grid, path.flow-battery, path.flow-load {
-      stroke: #2c3e54;
-      stroke-width: 4;
-      stroke-dasharray: 2 12;
-    }
-
-    path.flow-grid.telemetry-flow-active {
-      stroke: #fbbf24;
-      stroke-width: 5;
-      stroke-dasharray: 10 14;
-      filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.8));
-    }
-
-    path.flow-battery.telemetry-flow-active {
-      stroke: #34d399;
-      stroke-width: 5;
-      stroke-dasharray: 10 14;
-      filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.8));
-    }
-
-    path.flow-load.telemetry-flow-active {
-      stroke: #38bdf8;
-      stroke-width: 5;
-      stroke-dasharray: 10 14;
-      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.8));
-    }
-  }
-
-  /* ---- node cards ---- */
-  .monitor-node {
-    --node-color: #38bdf8;
-    z-index: 2;
-    width: 168px;
-    padding: 14px 12px 12px;
-    gap: 6px;
-    background: linear-gradient(180deg, #14212f 0%, #0f1a26 100%);
-    border: 1px solid color-mix(in srgb, var(--node-color) 35%, #1f3044);
-    border-radius: 18px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
-  }
-
-  .monitor-node.node-active {
-    border-color: color-mix(in srgb, var(--node-color) 70%, #1f3044);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 24px color-mix(in srgb, var(--node-color) 28%, transparent);
-  }
-
-  /* the icon tile centre is the anchor point of each line */
-  .monitor-grid {
-    --node-color: #fbbf24;
-    left: 50%;
-    top: 64px;
-    transform: translate(-50%, -51px);
-  }
-
-  .monitor-inverter {
-    --node-color: #22d3ee;
-    left: 50%;
-    top: 340px;
-    width: 188px;
-    transform: translate(-50%, -62px);
-  }
-
-  .monitor-battery {
-    --node-color: #34d399;
-    left: 20%;
-    top: 520px;
-    transform: translate(-50%, -51px);
-  }
-
-  .monitor-load {
-    --node-color: #38bdf8;
-    left: 80%;
-    top: 520px;
-    transform: translate(-50%, -51px);
-  }
-
-  .monitor-node-icon {
-    border: 1px solid color-mix(in srgb, var(--node-color) 55%, transparent);
-    background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--node-color) 28%, #14212f), #101c29 75%);
-    color: var(--node-color);
-    box-shadow: 0 6px 20px color-mix(in srgb, var(--node-color) 18%, transparent);
-  }
-
-  .node-active .monitor-node-icon {
-    animation: hykonNodePulse 2.4s ease-in-out infinite;
-  }
-
-  .monitor-inverter .monitor-node-icon {
-    position: relative;
-    width: 96px;
-    height: 96px;
-    border-width: 2px;
-  }
-
-  .monitor-inverter.node-active .monitor-node-icon::after {
-    content: '';
+  /* the old heading is replaced by the title on the picture (kept for screen readers) */
+  .monitor-flow-panel .monitor-panel-heading {
     position: absolute;
-    inset: -14px;
-    border-radius: 50%;
-    border: 2px solid transparent;
-    background: conic-gradient(from 0deg, transparent 0 70%, rgba(34, 211, 238, 0.9) 100%) border-box;
-    -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
-    animation: hykonHubSpin 3s linear infinite;
-  }
-
-  .monitor-node strong {
-    font-size: 14px;
-    letter-spacing: 0.02em;
-    color: #e6eef8;
-  }
-
-  .monitor-node>small {
-    color: #8aa1bb;
-    font-size: 11.5px;
-  }
-
-  .monitor-node-value {
-    color: var(--node-color);
-    font-size: 28px;
-    font-weight: 600;
-    line-height: 1.1;
-    font-variant-numeric: tabular-nums;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
     white-space: nowrap;
   }
 
-  .monitor-node-value small {
-    font-size: 13px;
-    margin-left: 2px;
-    color: #8aa1bb;
+  .monitor-flow.monitor-scene {
+    position: relative;
+    height: auto;
+    container-type: inline-size;
   }
 
-  .monitor-node-chip {
-    display: inline-block;
-    padding: 2px 10px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 600;
-    background: rgba(148, 163, 184, 0.14);
-    color: #94a3b8;
-  }
-
-  .monitor-node-chip.chip-on {
-    background: rgba(52, 211, 153, 0.14);
-    color: #34d399;
-  }
-
-  .monitor-node-chip.chip-off {
-    background: rgba(248, 113, 113, 0.14);
-    color: #f87171;
-  }
-
-  /* ---- level bars (battery charge, load percentage) ---- */
-  .monitor-level {
-    width: 100%;
-    height: 7px;
-    border-radius: 999px;
-    background: #1b2a3b;
+  .scene-stage {
+    position: relative;
+    aspect-ratio: 1672 / 941;
+    background: #0b1119;
     overflow: hidden;
   }
 
-  .monitor-level i {
+  .scene-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* ---- flow lines ---- */
+  .scene-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .scene-line {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .scene-base {
+    stroke: rgba(203, 213, 225, 0.5);
+    stroke-width: 4;
+    stroke-dasharray: 3 10;
+  }
+
+  .scene-base.line-on {
+    stroke: #22e5e5;
+    stroke-width: 6;
+    stroke-dasharray: none;
+    filter: drop-shadow(0 0 7px rgba(34, 229, 229, 0.9));
+  }
+
+  .scene-base.line-on.arrow-end {
+    marker-end: url(#sceneArrow);
+  }
+
+  .scene-base.line-on.arrow-start {
+    marker-start: url(#sceneArrow);
+  }
+
+  .scene-pulse {
+    stroke: rgba(255, 255, 255, 0.95);
+    stroke-width: 3;
+    stroke-dasharray: 3 30;
+    opacity: 0;
+  }
+
+  .scene-pulse.telemetry-flow-active {
+    opacity: 1;
+    animation: hykonSceneFlow 1.2s linear infinite;
+  }
+
+  .scene-pulse.telemetry-flow-reverse {
+    animation-direction: reverse;
+  }
+
+  /* ---- title and tag on the picture ---- */
+  .scene-title {
+    position: absolute;
+    left: 2.2%;
+    top: 3%;
+    display: flex;
+    align-items: center;
+    gap: 0.9cqw;
+    font-size: clamp(15px, 3cqw, 38px);
+    font-weight: 600;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+  }
+
+  .scene-title i {
+    width: 0.5cqw;
+    min-width: 4px;
+    height: 1.05em;
+    border-radius: 2px;
+    background: #22e5e5;
+    box-shadow: 0 0 10px rgba(34, 229, 229, 0.8);
+  }
+
+  .scene-tag {
+    position: absolute;
+    right: 2%;
+    top: 3.2%;
+    font-size: clamp(11px, 1.9cqw, 24px);
+    color: rgba(255, 255, 255, 0.78);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  }
+
+  /* ---- value labels ---- */
+  .scene-labels {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .scene-pill {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15em;
+    padding: 0.7cqw 1.4cqw;
+    border-radius: 1.1cqw;
+    background: rgba(20, 24, 29, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(4px);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+    color: #fff;
+    font-size: clamp(10px, 1.75cqw, 22px);
+    line-height: 1.25;
+    white-space: nowrap;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .scene-pill strong {
+    font-size: 1.15em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scene-pill small {
+    color: #cbd5e1;
+    font-size: 0.8em;
+  }
+
+  .scene-pill.pill-active {
+    border-color: rgba(34, 229, 229, 0.55);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4), 0 0 18px rgba(34, 229, 229, 0.25);
+  }
+
+  .scene-pill.pill-off small {
+    color: #f87171;
+  }
+
+  .pill-grid { left: 5.4%; top: 68.5%; }
+  .pill-inverter { left: 43.5%; top: 43.4%; }
+  .pill-load { left: 71.5%; top: 55.4%; }
+  .pill-battery { left: 52.6%; top: 71.5%; }
+
+  .scene-bar {
+    display: block;
+    width: 100%;
+    height: 0.4em;
+    margin-top: 0.3em;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+
+  .scene-bar i {
     display: block;
     height: 100%;
     max-width: 100%;
@@ -10287,56 +10282,46 @@
     transition: width 0.8s ease;
   }
 
-  .monitor-level.level-mid i {
-    background: linear-gradient(90deg, #d97706, #fbbf24);
-  }
-
-  .monitor-level.level-low i {
+  .pill-battery.pill-low .scene-bar i {
     background: linear-gradient(90deg, #dc2626, #f87171);
   }
 
-  .monitor-level.level-load i {
-    background: linear-gradient(90deg, #0ea5e9, #38bdf8);
-  }
+  /* ---- narrow screens: the picture shrinks, so the labels move below it ---- */
+  @container (max-width: 700px) {
+    .scene-base.line-on {
+      stroke-width: 3.5;
+    }
 
-  .monitor-level.level-load.level-high i {
-    background: linear-gradient(90deg, #d97706, #f87171);
+    .scene-pulse {
+      stroke-width: 2;
+    }
+
+    .scene-labels {
+      position: static;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 10px;
+      background: #0f1823;
+    }
+
+    .scene-pill {
+      position: static;
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      white-space: normal;
+    }
   }
 }
 
-@keyframes hykonNodePulse {
-  0%, 100% { box-shadow: 0 6px 20px color-mix(in srgb, var(--node-color) 18%, transparent); }
-  50% { box-shadow: 0 6px 30px color-mix(in srgb, var(--node-color) 45%, transparent); }
-}
-
-@keyframes hykonHubSpin {
-  to { transform: rotate(360deg); }
-}
-
-@media (max-width: 540px) {
-  .device-monitor-workspace {
-    .monitor-flow-panel .monitor-flow {
-      height: 720px;
-    }
-
-    .monitor-node {
-      width: 124px;
-      padding: 10px 8px;
-    }
-
-    .monitor-inverter {
-      width: 150px;
-    }
-
-    .monitor-node-value {
-      font-size: 22px;
-    }
-  }
+@keyframes hykonSceneFlow {
+  from { stroke-dashoffset: 33; }
+  to { stroke-dashoffset: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .device-monitor-workspace .node-active .monitor-node-icon,
-  .device-monitor-workspace .monitor-inverter.node-active .monitor-node-icon::after {
+  .device-monitor-workspace .scene-pulse.telemetry-flow-active {
     animation: none;
   }
 }
