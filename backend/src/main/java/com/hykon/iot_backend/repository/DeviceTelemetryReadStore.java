@@ -32,8 +32,39 @@ public class DeviceTelemetryReadStore {
             r.grid_present, r.grid_voltage_v, r.grid_frequency_hz,
             r.grid_input_power_w,
             r.load_voltage_v, r.load_current_a, r.load_output_power_w,
-            r.load_percent
+            r.load_percent,
+            r.extra_measurements::text AS extra_json,
+            r.firmware_version, r.device_model
             """;
+
+    private static final tools.jackson.databind.json.JsonMapper JSON =
+            tools.jackson.databind.json.JsonMapper.builder().build();
+
+    /**
+     * Turns the stored extras JSON ({"name":{"value":1,"unit":"W"}}) into a map.
+     * Anything unreadable gives an empty map: extras must never break the main readings.
+     */
+    static java.util.Map<String, TelemetryReadingResponse.ExtraMeasurement> parseExtras(String json) {
+        var result = new java.util.LinkedHashMap<String, TelemetryReadingResponse.ExtraMeasurement>();
+        if (json == null || json.isBlank()) {
+            return result;
+        }
+        try {
+            var root = JSON.readTree(json);
+            for (var entry : root.properties()) {
+                var node = entry.getValue();
+                var valueNode = node.get("value");
+                var unitNode = node.get("unit");
+                java.math.BigDecimal value = (valueNode == null || valueNode.isNull() || !valueNode.isNumber())
+                        ? null : valueNode.decimalValue();
+                String unit = (unitNode == null || unitNode.isNull()) ? null : unitNode.stringValue();
+                result.put(entry.getKey(), new TelemetryReadingResponse.ExtraMeasurement(value, unit));
+            }
+        } catch (RuntimeException e) {
+            result.clear();
+        }
+        return result;
+    }
 
     public DeviceTelemetryReadStore(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
@@ -154,7 +185,10 @@ public class DeviceTelemetryReadStore {
                         row.getBigDecimal("load_voltage_v"),
                         row.getBigDecimal("load_current_a"),
                         row.getBigDecimal("load_output_power_w"),
-                        row.getBigDecimal("load_percent"))
+                        row.getBigDecimal("load_percent")),
+                row.getString("firmware_version"),
+                row.getString("device_model"),
+                parseExtras(row.getString("extra_json"))
         );
     }
 
