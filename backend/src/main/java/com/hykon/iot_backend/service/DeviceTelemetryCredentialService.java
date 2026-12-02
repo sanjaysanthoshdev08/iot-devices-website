@@ -123,6 +123,31 @@ public class DeviceTelemetryCredentialService {
         return device;
     }
 
+    /** An administrator and the locked device they are allowed to manage (used by device activation codes). */
+    public record AdministratedDevice(Long administratorId, Device device) {}
+
+    public AdministratedDevice authorizeAdministratedDevice(
+            Authentication authentication, Long deviceId
+    ) {
+        User administrator = requireAdministrator(authentication);
+        Device device = lockAuthorizedDevice(authentication, deviceId);
+        return new AdministratedDevice(administrator.getId(), device);
+    }
+
+    /**
+     * Issues a credential when a device activates itself with a valid one-time code.
+     * The device must already be locked by the caller; any previous credential is revoked.
+     */
+    public IssuedDeviceCredential issueForActivation(
+            Long deviceId, String deviceCode, long createdByUserId
+    ) {
+        UUID keyId = UUID.randomUUID();
+        String secret = DeviceSecretCodec.generate();
+        credentials.revokeActiveForDevice(deviceId);
+        credentials.insert(keyId, deviceId, DeviceSecretCodec.hash(secret), createdByUserId);
+        return new IssuedDeviceCredential(keyId, deviceId, deviceCode, secret);
+    }
+
     private ResponseStatusException forbidden() {
         return new ResponseStatusException(
                 HttpStatus.FORBIDDEN,

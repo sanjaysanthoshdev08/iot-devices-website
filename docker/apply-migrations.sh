@@ -23,4 +23,11 @@ if [ "$($PSQL -tAc "select count(*) from information_schema.columns where table_
 else
   echo "Migration 014 already applied."
 fi
+
+if [ "$($PSQL -tAc "select to_regclass('public.device_activation_codes')")" = "" ]; then
+  echo "Applying migration 015 (device activation codes)..."
+  $PSQL -f /sql/015_create_device_activation_codes.sql
+else
+  echo "Migration 015 already applied."
+fi
 echo "Database ready."
