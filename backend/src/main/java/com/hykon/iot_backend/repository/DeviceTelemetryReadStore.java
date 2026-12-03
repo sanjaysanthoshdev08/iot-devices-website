@@ -91,6 +91,18 @@ public class DeviceTelemetryReadStore {
         }
     }
 
+    /** Newest-first readings received in [from, to), for the CSV report. At most {@code limit} rows. */
+    public java.util.List<TelemetryReadingResponse> exportRange(long deviceId, Instant from, Instant to, int limit) {
+        requireDeviceId(deviceId);
+        return jdbc.query(
+                "SELECT " + COLUMNS + """
+                FROM device_telemetry_readings r
+                WHERE r.device_id = ? AND r.received_at >= ? AND r.received_at < ?
+                ORDER BY r.received_at DESC, r.id DESC
+                LIMIT ?
+                """, this::map, deviceId, java.sql.Timestamp.from(from), java.sql.Timestamp.from(to), limit);
+    }
+
     public Page<TelemetryReadingResponse> history(
             long deviceId, int page, int size
     ) {
