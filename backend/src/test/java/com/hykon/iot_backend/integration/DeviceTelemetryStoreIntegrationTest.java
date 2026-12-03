@@ -61,7 +61,8 @@ class DeviceTelemetryStoreIntegrationTest {
         jdbc.execute("INSERT INTO users VALUES (1)");
         jdbc.execute("INSERT INTO devices VALUES (1), (2)");
         jdbc.execute(Files.readString(
-                Path.of("sql", "005_create_device_telemetry.sql")));
+                Path.of("sql", "005_create_device_telemetry.sql"))
+                + "\n" + Files.readString(Path.of("sql", "014_add_telemetry_extras.sql")));
 
         store = new DeviceTelemetryStore(jdbc);
     }

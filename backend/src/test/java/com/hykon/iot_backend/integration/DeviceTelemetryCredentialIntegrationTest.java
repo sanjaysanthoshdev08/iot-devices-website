@@ -48,7 +48,8 @@ class DeviceTelemetryCredentialIntegrationTest {
         assertSafeDatabase();
 
         String sql = Files.readString(
-                Path.of("sql", "005_create_device_telemetry.sql"));
+                Path.of("sql", "005_create_device_telemetry.sql"))
+                + "\n" + Files.readString(Path.of("sql", "014_add_telemetry_extras.sql"));
 
         new TransactionTemplate(transactionManager).executeWithoutResult(
                 status -> jdbc.execute(sql));
