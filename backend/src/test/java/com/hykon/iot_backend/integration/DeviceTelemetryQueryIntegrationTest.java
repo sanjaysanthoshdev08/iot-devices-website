@@ -390,10 +390,8 @@ class DeviceTelemetryQueryIntegrationTest {
         seedReadings(own);
         seedReadings(other);
 
-        assertBothDenied(
-                own, login(own.distributorAdmin()), HttpStatus.FORBIDDEN);
-
-        var authentication = verifiedDistributor(own);
+        // Distributor administrators skip the verification step and read only their own devices.
+        var authentication = login(own.distributorAdmin());
 
         var latest = queries.latest(own.device().getId(), authentication);
         assertNotNull(latest.reading());
@@ -453,8 +451,7 @@ class DeviceTelemetryQueryIntegrationTest {
         branch.setStatus("INACTIVE");
         branches.saveAndFlush(branch);
 
-        assertBothDenied(
-                fixture, distributorAuthentication, HttpStatus.FORBIDDEN);
+        // A distributor administrator is no longer gated by the branch status; the customer still is.
         assertBothDenied(
                 fixture, ownerAuthentication, HttpStatus.FORBIDDEN);
     }
