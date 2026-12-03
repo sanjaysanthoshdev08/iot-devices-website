@@ -63,6 +63,19 @@ public class DeviceQueryController {
         ));
     }
 
+    /** Live status of the devices shown on the System list: GET /api/v1/devices/connection-status?ids=1,2,3 */
+    @GetMapping("/connection-status")
+    public ResponseEntity<ApiResponse<java.util.List<com.hykon.iot_backend.dto.DeviceConnectionStatus>>> connectionStatus(
+            @RequestParam(name = "ids") java.util.List<Long> ids,
+            Authentication authentication
+    ) {
+        accessPolicy.requireVerified(authentication);
+        return ResponseEntity.ok(ApiResponse.success(
+                "Device connection status retrieved successfully",
+                summaryService.connectionStatusFor(authentication.getName(), ids)
+        ));
+    }
+
     @GetMapping("/{deviceId}")
     public ResponseEntity<ApiResponse<DeviceResponse>> get(
             @PathVariable("deviceId") Long deviceId,
