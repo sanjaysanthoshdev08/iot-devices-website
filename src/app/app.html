@@ -1847,7 +1847,7 @@
                   *ngIf="!systemRecordsService.isOverviewLoading() && !systemRecordsService.isOverviewError()">
                   <ng-container *ngIf="fleetStatus() as fs; else noLiveStatus">
                     {{ fs.online }} of {{ fs.total }} system{{ fs.total !== 1 ? 's' : '' }} online.<br>
-                    {{ fs.warning > 0 ? fs.warning + ' need attention.' : 'All reporting systems look healthy.' }}
+                    {{ fs.warning === 1 ? '1 needs attention.' : (fs.warning > 1 ? fs.warning + ' need attention.' : (fs.online === 0 ? (fs.offline > 0 ? 'No system is reporting right now.' : 'Waiting for the first readings.') : 'All reporting systems look healthy.')) }}
                   </ng-container>
                   <ng-template #noLiveStatus>
                     {{ totalSystemsCount() }} registered device{{ totalSystemsCount() !== 1 ? 's' : '' }}.<br>
@@ -2031,7 +2031,7 @@
                     <line x1="12" y1="8" x2="12" y2="12" />
                     <line x1="12" y1="16" x2="12.01" y2="16" />
                   </svg>
-                  <span>{{ fleetStatus() ? 'Fault, or battery under 20%' : 'Live monitoring data is not available yet.' }}</span>
+                  <span>{{ fleetStatus() ? 'Online, with a fault or battery under 20%' : 'Live monitoring data is not available yet.' }}</span>
                 </div>
 
                 <svg class="card-corner-accent accent-warning" viewBox="0 0 120 60" preserveAspectRatio="none"
@@ -2054,7 +2054,7 @@
 
                 <div class="card-hero-num">{{ offlineSystemsCount() }}</div>
 
-                <span class="card-footer-lbl">{{ fleetStatus() ? (fleetStatus()!.noData > 0 ? fleetStatus()!.noData + ' waiting for first reading' : 'No recent reading') : 'Telemetry not yet connected' }}</span>
+                <span class="card-footer-lbl">{{ fleetStatus() ? 'No reading in the last ' + fleetStatus()!.onlineWithinSeconds + ' seconds' : 'Telemetry not yet connected' }}</span>
 
                 <svg class="card-corner-accent accent-offline" viewBox="0 0 120 60" preserveAspectRatio="none"
                   aria-hidden="true">
