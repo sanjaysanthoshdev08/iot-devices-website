@@ -58,3 +58,6 @@ backend/.env.*
 build-maven/
 backend/build-maven/
 .env
+
+# Database backups (never commit)
+/backups
