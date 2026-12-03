@@ -1772,7 +1772,8 @@
           </button>
           <button type="button" class="dash-nav-link" *ngIf="canAccessTab('alerts')"
             [class.active]="activeDashboardNav() === 'alerts'" (click)="setDashboardNav('alerts')">
-            <span>Warnings</span>
+            <span>Alerts</span>
+            <span class="nav-badge" *ngIf="(alertCount() ?? 0) > 0" aria-label="Open alerts">{{ alertCount() }}</span>
             <span class="nav-active-pill" *ngIf="activeDashboardNav() === 'alerts'"></span>
           </button>
         </nav>
@@ -2161,7 +2162,8 @@
             <line x1="12" y1="9" x2="12" y2="13" />
             <line x1="12" y1="17" x2="12.01" y2="17" />
           </svg>
-          <span class="nav-text">Warnings</span>
+          <span class="nav-text">Alerts</span>
+          <span class="nav-badge" *ngIf="(alertCount() ?? 0) > 0" aria-label="Open alerts">{{ alertCount() }}</span>
         </button>
       </nav>
 
@@ -2413,21 +2415,42 @@
       <!-- WARNINGS / ALERTS VIEW -->
       <ng-container
         *ngIf="isAuthenticated() && isDashboardAuthorized() && canAccessTab('alerts') && activeDashboardNav() === 'alerts'">
-        <section class="warnings-unavailable-panel" aria-label="Warnings">
-          <div class="warnings-unavail-banner">
-            <div class="warnings-icon-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="warnings-unavail-icon">
-                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-                <line x1="12" y1="9" x2="12" y2="13" />
-                <line x1="12" y1="17" x2="12.01" y2="17" />
-              </svg>
+        <section class="alerts-panel" aria-label="Alerts">
+          <header class="alerts-head">
+            <div>
+              <h2>Alerts</h2>
+              <p>Battery low, grid power lost, and systems that stopped reporting. Updates every 15 seconds.</p>
             </div>
-            <div class="warnings-unavail-text">
-              <h2 class="warnings-unavail-title">Warning Monitoring Not Available</h2>
-              <p class="warnings-unavail-desc">Live warning data will appear here when device monitoring is connected.
-                Device lifecycle status (ACTIVE / INACTIVE) is not a telemetry warning signal.</p>
+            <div class="alerts-tabs" role="tablist" aria-label="Which alerts to show">
+              <button type="button" role="tab" [class.active]="alertFilter() === 'open'"
+                [attr.aria-selected]="alertFilter() === 'open'" (click)="setAlertFilter('open')">Open</button>
+              <button type="button" role="tab" [class.active]="alertFilter() === 'all'"
+                [attr.aria-selected]="alertFilter() === 'all'" (click)="setAlertFilter('all')">All</button>
             </div>
-          </div>
+          </header>
+
+          <p class="alerts-error" *ngIf="alertsError()" role="alert">{{ alertsError() }}</p>
+          <p class="alerts-empty" *ngIf="!alertsError() && !isAlertsLoading() && alertList().length === 0" role="status">
+            {{ alertFilter() === 'open' ? 'No open alerts. All systems are fine.' : 'No alerts yet.' }}
+          </p>
+
+          <ul class="alerts-list" *ngIf="alertList().length > 0">
+            <li *ngFor="let a of alertList()" class="alert-row"
+              [class.alert-critical]="a.severity === 'CRITICAL' && !a.resolvedAt"
+              [class.alert-resolved]="a.resolvedAt">
+              <span class="alert-pill" [class.alert-pill-ok]="a.resolvedAt">
+                {{ a.resolvedAt ? 'Resolved' : alertTypeLabel(a.type) }}
+              </span>
+              <div class="alert-main">
+                <strong>{{ a.systemName || a.deviceCode }}</strong>
+                <span class="alert-msg">{{ a.message }}</span>
+              </div>
+              <div class="alert-time">
+                <span>{{ alertAgo(a.openedAt) }}</span>
+                <small *ngIf="a.resolvedAt">resolved {{ alertAgo(a.resolvedAt) }}</small>
+              </div>
+            </li>
+          </ul>
         </section>
       </ng-container><!-- /alerts page -->
 

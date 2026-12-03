@@ -25,6 +25,8 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
     listDevices: any;
     getDevice: any;
     getStatusSummary: any;
+    getAlerts: any;
+    getAlertCount: any;
     getConnectionStatus: any;
   };
   let mockManagementService: {
@@ -75,6 +77,8 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
       listDevices: vi.fn().mockReturnValue(of({ success: true, message: 'OK', data: { content: [] } })),
       getDevice: vi.fn(),
       getStatusSummary: vi.fn().mockReturnValue(of({ success: true, message: 'OK', data: null })),
+      getAlerts: vi.fn().mockReturnValue(of({ success: true, message: 'OK', data: [] })),
+      getAlertCount: vi.fn().mockReturnValue(of({ success: true, message: 'OK', data: { open: 0 } })),
       getConnectionStatus: vi.fn().mockReturnValue(of({ success: true, message: 'OK', data: [] }))
     };
 

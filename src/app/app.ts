@@ -9,7 +9,7 @@ import { TelemetryHistoryComponent } from './components/telemetry-history/teleme
 import { NavMenu } from './components/nav-menu/nav-menu.component';
 import { enableSmoothWheel, SmoothWheelHandle } from './utils/smooth-wheel';
 import { DeviceTelemetryMonitor } from './services/device-telemetry-monitor.service';
-import { DeviceAccessService, DeviceResponse } from './services/device-access.service';
+import { DeviceAccessService, DeviceResponse, DeviceAlert } from './services/device-access.service';
 import { ManagementService, DirectoryDistributor, IssuedDeviceKey, DeviceActivationCode, ContactEnquiry } from './services/management.service';
 import { SystemRecordsService, SystemStatus } from './services/system-records.service';
 import { AccountsService, AccountRecord, AccountGroup, AccountUserType, AccountActiveStatus, AccountStatus } from './services/accounts.service';
@@ -90,16 +90,26 @@ export class App implements AfterViewInit, OnDestroy {
       onCleanup(() => untracked(() => this.telemetry.stop()));
     });
 
+    // Opening the Alerts page loads the list straight away (then it refreshes every 15 seconds, see below).
+    effect(() => {
+      const open = isPlatformBrowser(this.platformId)
+        && this.isAuthenticated()
+        && this.isDashboardAuthorized()
+        && this.activeDashboardNav() === 'alerts';
+      if (open) untracked(() => this.loadAlerts());
+    });
+
     // Refresh the live fleet status every 15 seconds while the Overview or Device page is open.
     effect((onCleanup) => {
       const watching = isPlatformBrowser(this.platformId)
         && this.isAuthenticated()
         && this.isDashboardAuthorized()
         && this.isDashboardOpen()
-        && (this.activeDashboardNav() === 'overview' || this.activeDashboardNav() === 'systems');
+        && (this.activeDashboardNav() === 'overview' || this.activeDashboardNav() === 'systems' || this.activeDashboardNav() === 'alerts');
       if (!watching) return;
       const timer = setInterval(() => untracked(() => {
         this.loadFleetStatus();
+        if (this.activeDashboardNav() === 'alerts') this.loadAlerts();
         if (this.activeDashboardNav() === 'systems') this.systemRecordsService.refreshLiveStatus();
       }), 15000);
       onCleanup(() => clearInterval(timer));
@@ -663,8 +673,58 @@ export class App implements AfterViewInit, OnDestroy {
   /** Live fleet status (Online / Warning / Offline / No data) shown on the Overview and Device pages. */
   readonly fleetStatus = this.systemRecordsService.fleetStatus;
 
+  // ---- Alerts (battery low, grid lost, offline) ----
+  readonly alertCount = signal<number | null>(null);
+  readonly alertList = signal<DeviceAlert[]>([]);
+  readonly alertFilter = signal<'open' | 'all'>('open');
+  readonly isAlertsLoading = signal(false);
+  readonly alertsError = signal('');
+
+  loadAlertCount() {
+    if (!this.isAuthenticated()) return;
+    this.deviceAccessService.getAlertCount().subscribe({
+      next: (res) => { if (typeof res?.data?.open === 'number') this.alertCount.set(res.data.open); },
+      error: () => { /* keep the last number; the next refresh tries again */ }
+    });
+  }
+
+  loadAlerts() {
+    if (!this.isAuthenticated()) return;
+    this.isAlertsLoading.set(true);
+    this.deviceAccessService.getAlerts(this.alertFilter()).subscribe({
+      next: (res) => {
+        this.isAlertsLoading.set(false);
+        this.alertsError.set('');
+        this.alertList.set(res?.data ?? []);
+      },
+      error: () => {
+        this.isAlertsLoading.set(false);
+        this.alertsError.set('Could not load alerts. It will try again shortly.');
+      }
+    });
+  }
+
+  setAlertFilter(filter: 'open' | 'all') {
+    this.alertFilter.set(filter);
+    this.loadAlerts();
+  }
+
+  /** "12 min ago" style text for an alert time. */
+  alertAgo(iso: string): string {
+    const sec = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+    if (sec < 60) return 'just now';
+    if (sec < 3600) return Math.floor(sec / 60) + ' min ago';
+    if (sec < 86400) return Math.floor(sec / 3600) + ' h ago';
+    return Math.floor(sec / 86400) + ' d ago';
+  }
+
+  alertTypeLabel(type: DeviceAlert['type']): string {
+    return type === 'BATTERY_LOW' ? 'Battery low' : type === 'GRID_LOST' ? 'Grid lost' : 'Offline';
+  }
+
   loadFleetStatus() {
     if (!this.isAuthenticated()) return;
+    this.loadAlertCount();
     this.deviceAccessService.getStatusSummary().subscribe({
       next: (res) => {
         if (res?.data) this.systemRecordsService.fleetStatus.set(res.data);

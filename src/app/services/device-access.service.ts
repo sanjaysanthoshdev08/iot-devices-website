@@ -104,6 +104,19 @@ export interface DeviceConnectionStatus {
   lastReadingAt: string | null;
 }
 
+/** One alert (battery low, grid lost, offline). resolvedAt is null while it is still open. */
+export interface DeviceAlert {
+  id: number;
+  deviceId: number;
+  deviceCode: string;
+  systemName: string;
+  type: 'BATTERY_LOW' | 'GRID_LOST' | 'OFFLINE';
+  severity: 'WARNING' | 'CRITICAL';
+  message: string;
+  openedAt: string;
+  resolvedAt: string | null;
+}
+
 // ─── Service ─────────────────────────────────────────────────────────────────
 
 @Injectable({ providedIn: 'root' })
@@ -183,6 +196,23 @@ export class DeviceAccessService {
    */
   getStatusSummary(): Observable<ApiResponse<DeviceStatusSummary>> {
     return this.http.get<ApiResponse<DeviceStatusSummary>>(`${DEVICES_URL}/status-summary`);
+  }
+
+  /**
+   * Alerts for the devices this account may see (newest first).
+   *
+   * GET /api/v1/alerts?state=open|all&limit=50
+   */
+  getAlerts(state: 'open' | 'all', limit = 50): Observable<ApiResponse<DeviceAlert[]>> {
+    return this.http.get<ApiResponse<DeviceAlert[]>>(
+      'http://localhost:8080/api/v1/alerts',
+      { params: new HttpParams().set('state', state).set('limit', String(limit)) }
+    );
+  }
+
+  /** Number of open alerts, for the badge on the Alerts menu item. GET /api/v1/alerts/open-count */
+  getAlertCount(): Observable<ApiResponse<{ open: number }>> {
+    return this.http.get<ApiResponse<{ open: number }>>('http://localhost:8080/api/v1/alerts/open-count');
   }
 
   /**
