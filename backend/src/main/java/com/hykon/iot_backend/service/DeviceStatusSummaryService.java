@@ -56,6 +56,11 @@ public class DeviceStatusSummaryService {
         return store.connections(scopeOf(account), ids);
     }
 
+    /** The devices the signed-in account may see (same rules as the device list). */
+    public Scope scopeForEmail(String email) {
+        return scopeOf(activeAccount(email));
+    }
+
     private Scope scopeOf(User account) {
         return switch (account.getRole().getName()) {
             case HYKON_ADMIN -> DeviceStatusSummaryStore.allDevices();

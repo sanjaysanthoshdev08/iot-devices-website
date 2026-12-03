@@ -73,6 +73,7 @@ public final class GateTestDatabaseInitializer
                 Map.entry("spring.datasource.hikari.maximum-pool-size", "12"),
                 Map.entry("spring.jpa.hibernate.ddl-auto", "create-drop"),
                 Map.entry("spring.flyway.enabled", "false"),
+                Map.entry("app.alerts.enabled", "false"),
                 Map.entry("spring.jpa.open-in-view", "false"),
                 Map.entry("spring.sql.init.mode", "never"),
                 Map.entry("access.verification.max-attempts", "5"),
