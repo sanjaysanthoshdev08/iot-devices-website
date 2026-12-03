@@ -3280,6 +3280,19 @@
               <small>Last reading: {{ telemetry.reading()?.receivedAt ? (telemetry.reading()?.receivedAt |
                 date:'medium') : '—' }}</small>
               <small *ngIf="telemetry.reading()?.simulated">Simulated data</small>
+              <span class="report-download">
+                <label class="visually-hidden" for="report-days">Report period</label>
+                <select id="report-days" [value]="reportDays()" (change)="setReportDays($any($event.target).value)">
+                  <option value="1">Last 24 hours</option>
+                  <option value="7">Last 7 days</option>
+                  <option value="30">Last 30 days</option>
+                  <option value="90">Last 90 days</option>
+                </select>
+                <button type="button" (click)="downloadReport()" [disabled]="isReportBusy()">
+                  {{ isReportBusy() ? 'Preparing…' : 'Download CSV' }}
+                </button>
+                <small class="report-error" *ngIf="reportError()" role="alert">{{ reportError() }}</small>
+              </span>
               <small *ngIf="telemetry.reading()?.deviceModel || telemetry.reading()?.firmwareVersion">
                 {{ telemetry.reading()?.deviceModel }}{{ telemetry.reading()?.deviceModel &&
                 telemetry.reading()?.firmwareVersion ? ' · ' : '' }}{{ telemetry.reading()?.firmwareVersion ? 'Firmware

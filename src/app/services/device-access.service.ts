@@ -210,6 +210,20 @@ export class DeviceAccessService {
     );
   }
 
+  /**
+   * CSV report of one system's readings for the last `days` days (real readings only).
+   *
+   * GET /api/v1/devices/{id}/telemetry/export.csv?from=&to=
+   */
+  downloadReadingsCsv(deviceId: number, days: number): Observable<Blob> {
+    const to = new Date();
+    const from = new Date(to.getTime() - days * 24 * 3600 * 1000);
+    const query = `from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`;
+    return this.http.get(`http://localhost:8080/api/v1/devices/${deviceId}/telemetry/export.csv?${query}`, {
+      responseType: 'blob',
+    });
+  }
+
   /** Number of open alerts, for the badge on the Alerts menu item. GET /api/v1/alerts/open-count */
   getAlertCount(): Observable<ApiResponse<{ open: number }>> {
     return this.http.get<ApiResponse<{ open: number }>>('http://localhost:8080/api/v1/alerts/open-count');

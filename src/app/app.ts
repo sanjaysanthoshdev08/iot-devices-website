@@ -710,6 +710,38 @@ export class App implements AfterViewInit, OnDestroy {
   }
 
   /** "12 min ago" style text for an alert time. */
+  readonly reportDays = signal(7);
+  readonly isReportBusy = signal(false);
+  readonly reportError = signal<string | null>(null);
+
+  setReportDays(value: string): void {
+    const n = Number(value);
+    this.reportDays.set(Number.isFinite(n) && n > 0 && n <= 366 ? n : 7);
+  }
+
+  /** Download the selected system's readings as a CSV file (opens in Excel / Google Sheets). */
+  downloadReport(): void {
+    const dev = this.selectedDevice();
+    if (!dev || this.isReportBusy()) return;
+    this.isReportBusy.set(true);
+    this.reportError.set(null);
+    this.deviceAccessService.downloadReadingsCsv(dev.id, this.reportDays()).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hykon-${dev.deviceCode}-last-${this.reportDays()}-days.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        this.isReportBusy.set(false);
+      },
+      error: () => {
+        this.reportError.set('Could not download the report. Please try again.');
+        this.isReportBusy.set(false);
+      },
+    });
+  }
+
   alertAgo(iso: string): string {
     const sec = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
     if (sec < 60) return 'just now';

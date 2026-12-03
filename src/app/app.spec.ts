@@ -27,6 +27,7 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
     getStatusSummary: any;
     getAlerts: any;
     getAlertCount: any;
+    downloadReadingsCsv: any;
     getConnectionStatus: any;
   };
   let mockManagementService: {
@@ -79,6 +80,7 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
       getStatusSummary: vi.fn().mockReturnValue(of({ success: true, message: 'OK', data: null })),
       getAlerts: vi.fn().mockReturnValue(of({ success: true, message: 'OK', data: [] })),
       getAlertCount: vi.fn().mockReturnValue(of({ success: true, message: 'OK', data: { open: 0 } })),
+      downloadReadingsCsv: vi.fn().mockReturnValue(of(new Blob([''], { type: 'text/csv' }))),
       getConnectionStatus: vi.fn().mockReturnValue(of({ success: true, message: 'OK', data: [] }))
     };
 
