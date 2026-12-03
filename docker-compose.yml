@@ -31,6 +31,9 @@ services:
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS:-http://localhost}
       SPRING_JPA_SHOW_SQL: "false"
+      # API documentation pages are for developers: off on the real server
+      SPRINGDOC_API_DOCS_ENABLED: "false"
+      SPRINGDOC_SWAGGER_UI_ENABLED: "false"
       HYKON_ADMIN_EMAIL: ${HYKON_ADMIN_EMAIL:-}
       HYKON_ADMIN_PASSWORD: ${HYKON_ADMIN_PASSWORD:-}
       OVERSEER_EMAIL: ${OVERSEER_EMAIL:-}
