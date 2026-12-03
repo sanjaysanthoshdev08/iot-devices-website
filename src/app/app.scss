@@ -10627,3 +10627,40 @@
     animation: none;
   }
 }
+
+/* ===== Phones: full-screen sections follow the visible height (iPhone Safari / Android Chrome address bar) =====
+   100vh is taller than the visible area while the browser's address bar is showing, which pushed the bottom of
+   each page out of view. 100dvh is the real visible height. Browsers without dvh keep the 100vh above. */
+@supports (height: 100dvh) {
+  .viewport-wrapper,
+  .home-hero-section,
+  .about-scroll-canvas-wrapper,
+  .product-page-section,
+  .features-page-section,
+  .device-access-viewport {
+    height: 100dvh;
+  }
+
+  .viewport-wrapper.app-screen-locked {
+    height: 100dvh !important;
+  }
+
+  .infinity-section,
+  .contact-page-section {
+    min-height: 100dvh;
+  }
+}
+
+/* Easier to tap with a finger: links that were only 16 px high (layout unchanged, only the tap area grows) */
+@media (pointer: coarse) {
+  .forget-password-link,
+  .signup-link {
+    display: inline-block;
+    padding: 12px 8px;
+    margin: -12px -8px;
+  }
+
+  .btn-send-money {
+    min-height: 44px;
+  }
+}

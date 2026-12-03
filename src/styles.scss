@@ -46,3 +46,14 @@ html.is-resizing *::before,
 html.is-resizing *::after {
   transition: none !important;
 }
+
+/* ===== Phones and tablets (iPhone, Android, iPad): additive touch behaviour ===== */
+html {
+  -webkit-text-size-adjust: 100%;   /* iPhone: do not enlarge text when the phone is turned sideways */
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a, button, input, select, label, summary, [role="button"] {
+  touch-action: manipulation;       /* no double-tap zoom delay on taps */
+}
