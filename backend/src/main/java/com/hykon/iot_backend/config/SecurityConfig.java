@@ -120,6 +120,9 @@ public class SecurityConfig {
                 // Permit Spring Boot's error endpoint.
                 .requestMatchers("/error").permitAll()
 
+                // Health check for uptime monitors and Docker: only the plain UP / DOWN status.
+                .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+
                 // Admin endpoints require the HYKON_ADMIN role.
                 .requestMatchers("/api/v1/admin/**").hasRole("HYKON_ADMIN")
 

@@ -35,6 +35,13 @@ services:
       HYKON_ADMIN_PASSWORD: ${HYKON_ADMIN_PASSWORD:-}
       OVERSEER_EMAIL: ${OVERSEER_EMAIL:-}
       OVERSEER_PASSWORD: ${OVERSEER_PASSWORD:-}
+    healthcheck:
+      # Public /actuator/health answers {"status":"UP"} when the backend and database are working.
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8080; printf \"GET /actuator/health HTTP/1.0\r\n\r\n\" >&3; grep -q UP <&3'"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
     ports:
       # Local testing only: the website in Docker on http://localhost talks to the backend on 8080.
       # On a real server, remove this line: Nginx reaches the backend privately through /api.
@@ -59,7 +66,8 @@ services:
     build: .
     restart: unless-stopped
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     ports:
       - "${WEB_PORT:-80}:80"
 
