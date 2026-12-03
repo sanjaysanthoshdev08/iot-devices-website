@@ -2901,6 +2901,11 @@
             [disabled]="isManageSubmitting()" style="padding:8px 14px;">
             {{ isManageSubmitting() ? 'Please wait...' : 'Save changes' }}
           </button>
+          <button type="button" class="btn-modal-cancel" (click)="toggleManagedStatus('distributor', md)"
+            [disabled]="isManageSubmitting()" style="padding:8px 14px;"
+            [title]="md.status === 'INACTIVE' ? 'Make this distributor active again' : 'Deactivate (nothing is deleted)'">
+            {{ md.status === 'INACTIVE' ? 'Activate distributor' : 'Deactivate distributor' }}
+          </button>
           <button type="button" (click)="deleteManagedDistributor()"
             [disabled]="isManageSubmitting() || md.branches.length > 0"
             [title]="md.branches.length > 0 ? 'Delete its branches first' : 'Delete this distributor'"
@@ -2916,12 +2921,16 @@
           style="background:rgba(0,0,0,0.25); border-radius:6px; padding:8px 10px; margin-bottom:8px; font-size:0.8rem;">
           <div *ngIf="editingBranchId() !== b.id" style="display:flex; justify-content:space-between; gap:8px; align-items:center; flex-wrap:wrap;">
             <div style="color:#e2e8f0;">
-              <strong>{{ b.name }}</strong> <code style="margin-left:8px;">{{ b.branchCode }}</code><br />
+              <strong>{{ b.name }}</strong> <code style="margin-left:8px;">{{ b.branchCode }}</code>
+              <span *ngIf="b.status === 'INACTIVE'" style="margin-left:8px; color:#f87171; font-size:0.72rem;">INACTIVE</span><br />
               <span style="color:#8ba2c4;">{{ b.location }} · {{ b.devices.length }} device(s)</span>
             </div>
             <div style="display:flex; gap:6px;">
               <button type="button" class="btn-modal-cancel" (click)="startEditBranch(b)"
                 [disabled]="isManageSubmitting()" style="padding:4px 10px; font-size:0.75rem;">Edit</button>
+              <button type="button" class="btn-modal-cancel" (click)="toggleManagedStatus('branch', b)"
+                [disabled]="isManageSubmitting()" style="padding:4px 10px; font-size:0.75rem;">
+                {{ b.status === 'INACTIVE' ? 'Activate' : 'Deactivate' }}</button>
               <button type="button" (click)="deleteManagedBranch(b)"
                 [disabled]="isManageSubmitting() || b.devices.length > 0"
                 [title]="b.devices.length > 0 ? 'Delete its devices first' : 'Delete this branch'"

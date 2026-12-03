@@ -50,6 +50,8 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
     deleteDistributor: any;
     updateBranch: any;
     deleteBranch: any;
+    setDistributorStatus: any;
+    setBranchStatus: any;
     listEnquiries: any;
     markEnquiryHandled: any;
     createActivationCode: any;
@@ -99,6 +101,8 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
       deleteDistributor: vi.fn(),
       updateBranch: vi.fn(),
       deleteBranch: vi.fn(),
+      setDistributorStatus: vi.fn(),
+      setBranchStatus: vi.fn(),
       listEnquiries: vi.fn().mockReturnValue(of({ success: true, message: "OK", data: { content: [], totalElements: 0 } })),
       markEnquiryHandled: vi.fn(),
       createActivationCode: vi.fn()
@@ -621,6 +625,38 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
       app.deleteManagedDistributor();
       expect(mockManagementService.deleteDistributor).toHaveBeenCalledWith(3);
       expect(app.manageDistributor()).toBeNull();
+      confirm.mockRestore();
+    });
+
+    it('HYKON admin can deactivate and re-activate a distributor and a branch', () => {
+      mockAuthService.isAuthenticated.set(true);
+      mockAuthService.currentUser.set({ id: 1, name: 'HYKON', email: 'hykon_admin@gmail.com', role: 'HYKON_ADMIN', status: 'ACTIVE' });
+      const dist: any = {
+        id: 3, distributorCode: 'DIST-TCR-01', name: 'Thrissur Distributor', status: 'ACTIVE', state: null, district: null,
+        administrator: null,
+        branches: [{ id: 11, branchCode: 'BR-OLLUR-01', name: 'Ollur', location: 'Ollur', status: 'ACTIVE', devices: [], pincode: null }]
+      };
+      mockManagementService.getDistributorDirectory.mockReturnValue(of({ success: true, data: [dist] }));
+      app.openManageDistributor(dist);
+
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+      mockManagementService.setBranchStatus.mockReturnValue(of({ success: true, data: {} }));
+      app.toggleManagedStatus('branch', dist.branches[0]);
+      expect(mockManagementService.setBranchStatus).toHaveBeenCalledWith(11, 'INACTIVE');
+      expect(app.manageSuccess()).toBe('Branch is now inactive.');
+
+      // an inactive record is switched back on without asking
+      confirm.mockClear();
+      mockManagementService.setDistributorStatus.mockReturnValue(of({ success: true, data: {} }));
+      app.toggleManagedStatus('distributor', { id: 3, name: 'Thrissur Distributor', status: 'INACTIVE' });
+      expect(confirm).not.toHaveBeenCalled();
+      expect(mockManagementService.setDistributorStatus).toHaveBeenCalledWith(3, 'ACTIVE');
+
+      // declining the question changes nothing
+      confirm.mockReturnValue(false);
+      mockManagementService.setDistributorStatus.mockClear();
+      app.toggleManagedStatus('distributor', dist);
+      expect(mockManagementService.setDistributorStatus).not.toHaveBeenCalled();
       confirm.mockRestore();
     });
 

@@ -409,6 +409,16 @@ export class ManagementService {
     return this.http.put<ApiResponse<unknown>>(`${DISTRIBUTOR_DIRECTORY_URL}/${id}`, body);
   }
 
+  /** HYKON admin: switch a distributor ACTIVE / INACTIVE (nothing is deleted). POST /api/v1/admin/distributors/{id}/status */
+  setDistributorStatus(id: number, status: 'ACTIVE' | 'INACTIVE'): Observable<ApiResponse<unknown>> {
+    return this.http.post<ApiResponse<unknown>>(`${DISTRIBUTOR_DIRECTORY_URL}/${id}/status`, { status });
+  }
+
+  /** HYKON admin: switch a branch ACTIVE / INACTIVE (nothing is deleted). POST /api/v1/admin/branches/{id}/status */
+  setBranchStatus(id: number, status: 'ACTIVE' | 'INACTIVE'): Observable<ApiResponse<unknown>> {
+    return this.http.post<ApiResponse<unknown>>(`http://localhost:8080/api/v1/admin/branches/${id}/status`, { status });
+  }
+
   /** HYKON admin: delete an empty distributor. DELETE /api/v1/admin/distributors/{id} */
   deleteDistributor(id: number): Observable<ApiResponse<DeleteRecordResult>> {
     return this.http.delete<ApiResponse<DeleteRecordResult>>(`${DISTRIBUTOR_DIRECTORY_URL}/${id}`);

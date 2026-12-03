@@ -1011,6 +1011,31 @@ export class App implements AfterViewInit, OnDestroy {
     });
   }
 
+  /** Switch a distributor or branch ACTIVE / INACTIVE. Nothing is deleted; customers cannot claim devices of an inactive one. */
+  toggleManagedStatus(kind: 'distributor' | 'branch', record: { id: number; name: string; status: string }) {
+    if (this.isManageSubmitting()) return;
+    const next: 'ACTIVE' | 'INACTIVE' = record.status === 'INACTIVE' ? 'ACTIVE' : 'INACTIVE';
+    if (next === 'INACTIVE' && !window.confirm(
+      `Deactivate ${kind} "${record.name}"? Nothing is deleted. You can activate it again at any time.`)) return;
+    this.manageError.set('');
+    this.manageSuccess.set('');
+    this.isManageSubmitting.set(true);
+    const call = kind === 'distributor'
+      ? this.managementService.setDistributorStatus(record.id, next)
+      : this.managementService.setBranchStatus(record.id, next);
+    call.subscribe({
+      next: () => {
+        this.isManageSubmitting.set(false);
+        this.manageSuccess.set(`${kind === 'distributor' ? 'Distributor' : 'Branch'} is now ${next === 'ACTIVE' ? 'active' : 'inactive'}.`);
+        this.refreshManagedDistributor();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isManageSubmitting.set(false);
+        this.manageError.set(this.extractErrorMessage(err, `Could not change the ${kind} status.`));
+      }
+    });
+  }
+
   // ---- Add-device progress messages (shown on the device page while the device connects) ----
   private waitedForDevice = false;
   readonly deviceJustConnected = signal(false);
