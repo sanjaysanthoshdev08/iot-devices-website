@@ -46,8 +46,21 @@ Your Wi-Fi password is typed only into the system itself. It is never entered on
 | **Measurements** | Battery voltage, charge and current; grid voltage and power; load power and percent. |
 | **Period analysis** | Pick a period (today, 7 days, month, own dates) to see the highest and lowest values. |
 | **Reading history** | The saved readings, page by page. |
+| **Download CSV** | Pick a period (24 hours, 7, 30 or 90 days) and download the readings as a file for Excel or Google Sheets. |
 
 A dash (—) means that value is not available.
+
+## Alerts
+
+The **Alerts** menu shows a red number when something needs attention. Open it to see **Open** alerts or **All** (including solved ones):
+
+| Alert | Meaning |
+|---|---|
+| **Battery low** | Battery charge is below 20% (critical below 10%). Solved when it rises above 25%. |
+| **Grid lost** | The grid power is off. Solved when it returns. |
+| **Offline** | The system has sent nothing for over 10 minutes. Solved when it reports again. |
+
+Alerts are also emailed to the system's customers once the shop's email service is set up.
 
 ## If something does not work
 

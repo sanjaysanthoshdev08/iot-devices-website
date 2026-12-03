@@ -201,7 +201,7 @@ to the public API.
   only after verifying their protocols.
 
 ### Step 22 — Growth after launch (optional)
-- Warnings/alerts by email/SMS/WhatsApp, mobile app or PWA, firmware fleet management (OTA rollout),
+- Alerts by SMS/WhatsApp (website alerts and email are built), mobile app or PWA, firmware fleet management (OTA rollout),
   billing/subscription if sold as a service, multi-region/high availability, MQTT for large fleets.
 
 ---------------------------------------------------------------------------------------------------
