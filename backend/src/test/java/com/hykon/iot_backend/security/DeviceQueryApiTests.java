@@ -82,6 +82,9 @@ class DeviceQueryApiTests {
     private DeviceQueryService queryService;
 
     @MockitoBean
+    private com.hykon.iot_backend.service.DeviceStatusSummaryService statusSummaryService;
+
+    @MockitoBean
     private com.hykon.iot_backend.service.SessionAccessPolicyService accessPolicy;
 
     @MockitoBean
