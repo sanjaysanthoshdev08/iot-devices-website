@@ -10325,3 +10325,152 @@
     animation: none;
   }
 }
+
+/* ===== Device page: Device information and access as clean cards (visual only; same data) ===== */
+.device-monitor-workspace {
+  .info-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 14px;
+  }
+
+  .info-card {
+    min-width: 0;
+    padding: 16px 18px 8px;
+    background: linear-gradient(180deg, #131f2c 0%, #0f1923 100%);
+    border: 1px solid #1f3044;
+    border-radius: 14px;
+  }
+
+  .info-card header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .info-card h4 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #e6eef8;
+  }
+
+  .info-ic {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(34, 211, 238, 0.12);
+    color: #22d3ee;
+  }
+
+  .info-ic svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .info-card dl {
+    margin: 0;
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 14px;
+    padding: 10px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .info-row:first-child {
+    border-top: 0;
+  }
+
+  .info-row dt {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: #8aa1bb;
+  }
+
+  .info-row dd {
+    margin: 0;
+    min-width: 0;
+    font-size: 13.5px;
+    color: #e6eef8;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .info-row .mono {
+    font-family: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
+    font-size: 12.5px;
+  }
+
+  .info-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: #38bdf8;
+  }
+
+  .info-status {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .info-status.status-on {
+    background: rgba(52, 211, 153, 0.14);
+    color: #34d399;
+  }
+
+  .info-status.status-off {
+    background: rgba(248, 113, 113, 0.14);
+    color: #f87171;
+  }
+
+  .info-row-wide {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .info-row-wide dd {
+    text-align: left;
+  }
+
+  .info-count {
+    margin-left: 6px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    color: #7dd3fc;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .info-chip {
+    display: inline-block;
+    margin: 2px 6px 2px 0;
+    padding: 3px 11px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    color: #bae6fd;
+    font-size: 12.5px;
+  }
+
+  .info-muted {
+    color: #8aa1bb;
+  }
+}

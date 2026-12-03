@@ -3365,61 +3365,94 @@
           </app-telemetry-history>
 
           <h3 class="monitor-details-title">Device information and access</h3>
-          <div class="detail-grid">
-            <div class="detail-row">
-              <span class="detail-label">System name</span>
-              <span class="detail-value highlight">{{ dev.systemName || dev.deviceCode || '—' }}</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Device code</span>
-              <span class="detail-value mono">{{ dev.deviceCode || '—' }}</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Serial number (SN)</span>
-              <span class="detail-value mono">{{ dev.serialNumber || '—' }}</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Backend ID</span>
-              <span class="detail-value">{{ dev.id }}</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Model</span>
-              <span class="detail-value">{{ dev.model || '—' }}</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Lifecycle status</span>
-              <span class="detail-value">
-                <span class="status-registered">{{ dev.status }}</span>
-              </span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Assigned user</span>
-              <span class="detail-value">{{ dev.ownerUserId !== null ? 'User #' + dev.ownerUserId : 'Unassigned'
-                }}</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Authorized Customers</span>
-              <span class="detail-value">
-                <span *ngIf="dev.customerEmails && dev.customerEmails.length > 0">
-                  {{ dev.customerEmails.join(', ') }} ({{ dev.customerEmails.length }}/3)
+          <div class="info-cards">
+            <section class="info-card" aria-label="System">
+              <header>
+                <span class="info-ic" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2" /><path d="M10 8h4M10 12h4M11.5 16l1-2h-1.5l1.5-2.5" /></svg>
                 </span>
-                <span *ngIf="!dev.customerEmails || dev.customerEmails.length === 0">
-                  {{ dev.ownerUserId !== null ? 'User #' + dev.ownerUserId : 'Unassigned' }}
+                <h4>System</h4>
+              </header>
+              <dl>
+                <div class="info-row">
+                  <dt>System name</dt>
+                  <dd class="info-name">{{ dev.systemName || dev.deviceCode || '—' }}</dd>
+                </div>
+                <div class="info-row">
+                  <dt>Model</dt>
+                  <dd>{{ dev.model || '—' }}</dd>
+                </div>
+                <div class="info-row">
+                  <dt>Device code</dt>
+                  <dd class="mono">{{ dev.deviceCode || '—' }}</dd>
+                </div>
+                <div class="info-row">
+                  <dt>Serial number (SN)</dt>
+                  <dd class="mono">{{ dev.serialNumber || '—' }}</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section class="info-card" aria-label="Status and access">
+              <header>
+                <span class="info-ic" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z" /><path d="M9 12l2 2 4-4" /></svg>
                 </span>
-              </span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Branch ID</span>
-              <span class="detail-value">{{ dev.branchId !== null ? dev.branchId : '—' }}</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Distributor ID</span>
-              <span class="detail-value">{{ dev.distributorId !== null ? dev.distributorId : '—' }}</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Registration date</span>
-              <span class="detail-value">{{ dev.createdAt || '—' }}</span>
-            </div>
+                <h4>Status and access</h4>
+              </header>
+              <dl>
+                <div class="info-row">
+                  <dt>Status</dt>
+                  <dd>
+                    <span class="info-status" [class.status-on]="dev.status !== 'INACTIVE'"
+                      [class.status-off]="dev.status === 'INACTIVE'">{{ dev.status }}</span>
+                  </dd>
+                </div>
+                <div class="info-row">
+                  <dt>Assigned user</dt>
+                  <dd>{{ dev.ownerUserId !== null ? 'User #' + dev.ownerUserId : 'Unassigned' }}</dd>
+                </div>
+                <div class="info-row info-row-wide">
+                  <dt>Authorized customers
+                    <span class="info-count" *ngIf="dev.customerEmails && dev.customerEmails.length > 0">{{
+                      dev.customerEmails.length }}/3</span>
+                  </dt>
+                  <dd>
+                    <span class="info-chip" *ngFor="let email of dev.customerEmails">{{ email }}</span>
+                    <span class="info-muted" *ngIf="!dev.customerEmails || dev.customerEmails.length === 0">
+                      {{ dev.ownerUserId !== null ? 'User #' + dev.ownerUserId : 'Unassigned' }}
+                    </span>
+                  </dd>
+                </div>
+              </dl>
+            </section>
+
+            <section class="info-card" aria-label="Location and registration">
+              <header>
+                <span class="info-ic" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
+                </span>
+                <h4>Location and registration</h4>
+              </header>
+              <dl>
+                <div class="info-row">
+                  <dt>Distributor</dt>
+                  <dd>{{ dev.distributorName || (dev.distributorId !== null ? 'ID ' + dev.distributorId : '—') }}</dd>
+                </div>
+                <div class="info-row">
+                  <dt>Branch</dt>
+                  <dd>{{ dev.branchName || (dev.branchId !== null ? 'ID ' + dev.branchId : '—') }}</dd>
+                </div>
+                <div class="info-row">
+                  <dt>Registered</dt>
+                  <dd>{{ dev.createdAt ? (dev.createdAt | date:'medium') : '—' }}</dd>
+                </div>
+                <div class="info-row">
+                  <dt>Backend ID</dt>
+                  <dd class="mono">{{ dev.id }}</dd>
+                </div>
+              </dl>
+            </section>
           </div>
 
           <!-- Admin Customer Management Section (Issue 2) -->
