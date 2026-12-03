@@ -98,7 +98,10 @@ export class App implements AfterViewInit, OnDestroy {
         && this.isDashboardOpen()
         && (this.activeDashboardNav() === 'overview' || this.activeDashboardNav() === 'systems');
       if (!watching) return;
-      const timer = setInterval(() => untracked(() => this.loadFleetStatus()), 15000);
+      const timer = setInterval(() => untracked(() => {
+        this.loadFleetStatus();
+        if (this.activeDashboardNav() === 'systems') this.systemRecordsService.refreshLiveStatus();
+      }), 15000);
       onCleanup(() => clearInterval(timer));
     });
 
@@ -1946,6 +1949,49 @@ export class App implements AfterViewInit, OnDestroy {
   toggleStatusDropdown(event?: Event) {
     if (event) event.stopPropagation();
     this.isStatusDropdownOpen.update(v => !v);
+  }
+
+  /** Live status of a system on the list, or null until it has loaded. */
+  liveStatusOf(id: number): 'ONLINE' | 'WARNING' | 'OFFLINE' | 'NO_DATA' | null {
+    return this.systemRecordsService.liveStatus()[id]?.status ?? null;
+  }
+
+  liveLabel(id: number): string {
+    switch (this.liveStatusOf(id)) {
+      case 'ONLINE': return 'Online';
+      case 'WARNING': return 'Warning';
+      case 'OFFLINE': return 'Offline';
+      case 'NO_DATA': return 'No data';
+      default: return '—';
+    }
+  }
+
+  /** "12 s ago", "5 min ago"... for the last reading of a system; empty when it never reported. */
+  lastSeenText(id: number): string {
+    const at = this.systemRecordsService.liveStatus()[id]?.lastReadingAt;
+    if (!at) return '';
+    const sec = Math.max(0, Math.round((Date.now() - new Date(at).getTime()) / 1000));
+    if (sec < 60) return sec + ' s ago';
+    if (sec < 3600) return Math.floor(sec / 60) + ' min ago';
+    if (sec < 86400) return Math.floor(sec / 3600) + ' h ago';
+    return Math.floor(sec / 86400) + ' d ago';
+  }
+
+  /** Number shown next to a status filter option (whole fleet, not just this page); null until known. */
+  statusOptionCount(kind: 'online' | 'warning' | 'offline' | 'nodata'): number | null {
+    const f = this.fleetStatus();
+    if (!f) return null;
+    return kind === 'nodata' ? f.noData : f[kind];
+  }
+
+  statusFilterLabel(): string {
+    switch (this.systemStatusFilter()) {
+      case 'online': return 'Online';
+      case 'warning': return 'Warning';
+      case 'offline': return 'Offline';
+      case 'nodata': return 'No data';
+      default: return 'All statuses';
+    }
   }
 
   selectStatusFilter(status: 'all' | SystemStatus, event?: Event) {

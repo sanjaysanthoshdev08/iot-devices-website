@@ -96,6 +96,14 @@ export interface DeviceStatusSummary {
   onlineWithinSeconds: number;
 }
 
+/** Live status of one device on the System list. */
+export interface DeviceConnectionStatus {
+  deviceId: number;
+  /** ONLINE: reading in the last 30 s; WARNING: online with a fault or low battery; OFFLINE; NO_DATA: never reported */
+  status: 'ONLINE' | 'WARNING' | 'OFFLINE' | 'NO_DATA';
+  lastReadingAt: string | null;
+}
+
 // ─── Service ─────────────────────────────────────────────────────────────────
 
 @Injectable({ providedIn: 'root' })
@@ -153,6 +161,18 @@ export class DeviceAccessService {
     return this.http.get<ApiResponse<DevicePageResponse>>(
       DEVICES_URL,
       { params }
+    );
+  }
+
+  /**
+   * Live status of up to 100 devices (the ones on screen).
+   *
+   * GET /api/v1/devices/connection-status?ids=1,2,3
+   */
+  getConnectionStatus(ids: number[]): Observable<ApiResponse<DeviceConnectionStatus[]>> {
+    return this.http.get<ApiResponse<DeviceConnectionStatus[]>>(
+      `${DEVICES_URL}/connection-status`,
+      { params: new HttpParams().set('ids', ids.join(',')) }
     );
   }
 

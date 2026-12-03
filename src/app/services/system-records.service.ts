@@ -1,9 +1,9 @@
-import { Injectable, computed, signal, inject } from '@angular/core';
-import { DeviceAccessService, DeviceResponse, DevicePageResponse, DeviceStatusSummary } from './device-access.service';
+import { Injectable, computed, signal, inject, effect, untracked } from '@angular/core';
+import { DeviceAccessService, DeviceResponse, DevicePageResponse, DeviceStatusSummary, DeviceConnectionStatus } from './device-access.service';
 import { Observable } from 'rxjs';
 import { ApiResponse } from './auth.service';
 
-export type SystemStatus = 'online' | 'warning' | 'offline';
+export type SystemStatus = 'online' | 'warning' | 'offline' | 'nodata';
 
 @Injectable({
   providedIn: 'root'
@@ -45,6 +45,10 @@ export class SystemRecordsService {
   // Live status counts come from the backend status summary once it has loaded; until then (or if it
   // fails) they stay "—", never a made-up zero.
   readonly fleetStatus = signal<DeviceStatusSummary | null>(null);
+
+  // Live status of the devices on the current page, by device id (empty until it loads).
+  readonly liveStatus = signal<Record<number, DeviceConnectionStatus>>({});
+  private liveRequestId = 0;
   readonly onlineCount = computed(() => { const f = this.fleetStatus(); return f ? f.online : '—'; });
   readonly warningCount = computed(() => { const f = this.fleetStatus(); return f ? f.warning : '—'; });
   readonly offlineCount = computed(() => { const f = this.fleetStatus(); return f ? f.offline : '—'; });
@@ -67,10 +71,30 @@ export class SystemRecordsService {
       );
     }
 
+    const wanted = this.statusFilter();
+    if (wanted !== 'all') {
+      const live = this.liveStatus();
+      list = list.filter(item => {
+        const st = live[item.id]?.status;
+        if (!st) return false;
+        switch (wanted) {
+          case 'online': return st === 'ONLINE' || st === 'WARNING';
+          case 'warning': return st === 'WARNING';
+          case 'offline': return st === 'OFFLINE';
+          case 'nodata': return st === 'NO_DATA';
+        }
+      });
+    }
+
     return list;
   });
 
   constructor() {
+    // Whenever the page of systems changes, fetch the live status of exactly those devices.
+    effect(() => {
+      const ids = this.devices().map(d => d.id);
+      untracked(() => this.fetchLiveStatus(ids));
+    });
     // Eager constructor loading removed as per Step 9 Part 3:
     // Protected records load only after backend-authorized dashboard entry.
   }
@@ -128,6 +152,7 @@ export class SystemRecordsService {
    */
   clear() {
     this.fleetStatus.set(null);
+    this.liveStatus.set({});
     this.devices.set([]);
     this.currentPage.set(0);
     this.totalElements.set(0);
@@ -141,6 +166,28 @@ export class SystemRecordsService {
     this.isOverviewError.set('');
     this.searchQuery.set('');
     this.statusFilter.set('all');
+  }
+
+  /** Re-fetch the live status of the systems currently on the page (also called every 15 seconds). */
+  refreshLiveStatus() {
+    this.fetchLiveStatus(this.devices().map(d => d.id));
+  }
+
+  private fetchLiveStatus(ids: number[]) {
+    const request = ++this.liveRequestId;
+    if (ids.length === 0) {
+      this.liveStatus.set({});
+      return;
+    }
+    this.deviceAccessService.getConnectionStatus(ids.slice(0, 100)).subscribe({
+      next: (res) => {
+        if (request !== this.liveRequestId) return;       // an older answer must not overwrite a newer one
+        const map: Record<number, DeviceConnectionStatus> = {};
+        for (const item of res?.data ?? []) map[item.deviceId] = item;
+        this.liveStatus.set(map);
+      },
+      error: () => { /* keep what is shown; the next refresh tries again */ }
+    });
   }
 
   setStatusFilter(status: 'all' | SystemStatus) {

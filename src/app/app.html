@@ -2457,8 +2457,9 @@
         </div>
 
         <!-- Card 2: Online -->
-        <div class="metric-card card-online" tabindex="0" role="button"
-          aria-label="Online telemetry — not yet available">
+        <div class="metric-card card-online" [class.active]="systemStatusFilter() === 'online'"
+          (click)="selectStatusFilter('online')" (keydown.enter)="selectStatusFilter('online')" tabindex="0" role="button"
+          aria-label="Show online systems">
           <div class="metric-card-top">
             <div class="metric-icon-square">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="card-icon">
@@ -2479,8 +2480,9 @@
         </div>
 
         <!-- Card 3: Warning (Amber Accent) -->
-        <div class="metric-card card-warning" tabindex="0" role="button"
-          aria-label="Warning telemetry — not yet available">
+        <div class="metric-card card-warning" [class.active]="systemStatusFilter() === 'warning'"
+          (click)="selectStatusFilter('warning')" (keydown.enter)="selectStatusFilter('warning')" tabindex="0" role="button"
+          aria-label="Show systems with a warning">
           <div class="metric-card-top">
             <div class="metric-icon-square">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="card-icon">
@@ -2502,8 +2504,9 @@
         </div>
 
         <!-- Card 4: Offline (Muted Gray Accent) -->
-        <div class="metric-card card-offline" tabindex="0" role="button"
-          aria-label="Offline telemetry — not yet available">
+        <div class="metric-card card-offline" [class.active]="systemStatusFilter() === 'offline'"
+          (click)="selectStatusFilter('offline')" (keydown.enter)="selectStatusFilter('offline')" tabindex="0" role="button"
+          aria-label="Show offline systems">
           <div class="metric-card-top">
             <div class="metric-icon-square">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="card-icon">
@@ -2538,11 +2541,10 @@
             <div class="status-filter-dropdown-container">
               <button type="button" class="btn-status-dropdown" (click)="toggleStatusDropdown($event)"
                 aria-haspopup="listbox" [attr.aria-expanded]="isStatusDropdownOpen()"
-                title="Telemetry-based status filtering requires live monitoring (not yet available)">
+                title="Show only systems with this live status (this page)">
                 <span class="filter-lbl-prefix">System status:</span>
                 <span class="filter-lbl-value">
-                  {{ systemStatusFilter() === 'all' ? 'All statuses' : (systemStatusFilter() === 'online' ? 'Online' :
-                  (systemStatusFilter() === 'warning' ? 'Warning' : 'Offline')) }}
+                  {{ statusFilterLabel() }}
                 </span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="dropdown-arrow-icon">
                   <path d="M6 9l6 6 6-6" />
@@ -2551,12 +2553,31 @@
 
               <!-- Dropdown Options Menu -->
               <div class="status-dropdown-menu" *ngIf="isStatusDropdownOpen()" role="listbox">
-                <div class="status-dropdown-notice">Real-time telemetry filtering is not yet available. Status data
-                  requires live device monitoring.</div>
+                <div class="status-dropdown-notice">Shows the systems on this page that match the live status.</div>
                 <button type="button" class="status-menu-option" [class.selected]="systemStatusFilter() === 'all'"
                   (click)="selectStatusFilter('all', $event)" role="option">
                   <span class="option-dot dot-all"></span>
                   <span>All statuses</span>
+                </button>
+                <button type="button" class="status-menu-option" [class.selected]="systemStatusFilter() === 'online'"
+                  (click)="selectStatusFilter('online', $event)" role="option">
+                  <span class="option-dot dot-live-online"></span>
+                  <span>Online</span><span class="opt-count" *ngIf="statusOptionCount('online') !== null">{{ statusOptionCount('online') }}</span>
+                </button>
+                <button type="button" class="status-menu-option" [class.selected]="systemStatusFilter() === 'warning'"
+                  (click)="selectStatusFilter('warning', $event)" role="option">
+                  <span class="option-dot dot-live-warning"></span>
+                  <span>Warning</span><span class="opt-count" *ngIf="statusOptionCount('warning') !== null">{{ statusOptionCount('warning') }}</span>
+                </button>
+                <button type="button" class="status-menu-option" [class.selected]="systemStatusFilter() === 'offline'"
+                  (click)="selectStatusFilter('offline', $event)" role="option">
+                  <span class="option-dot dot-live-offline"></span>
+                  <span>Offline</span><span class="opt-count" *ngIf="statusOptionCount('offline') !== null">{{ statusOptionCount('offline') }}</span>
+                </button>
+                <button type="button" class="status-menu-option" [class.selected]="systemStatusFilter() === 'nodata'"
+                  (click)="selectStatusFilter('nodata', $event)" role="option">
+                  <span class="option-dot dot-live-nodata"></span>
+                  <span>No data yet</span><span class="opt-count" *ngIf="statusOptionCount('nodata') !== null">{{ statusOptionCount('nodata') }}</span>
                 </button>
               </div>
             </div>
@@ -2616,7 +2637,8 @@
                 <th scope="col" class="th-no">No.</th>
                 <th scope="col" class="th-name">System name</th>
                 <th scope="col" class="th-sn">SN</th>
-                <th scope="col" class="th-status">Registration status</th>
+                <th scope="col" class="th-live">Live status</th>
+                <th scope="col" class="th-status">Registration</th>
                 <th scope="col" class="th-user">User</th>
                 <th scope="col" class="th-distributor">Distributor</th>
               </tr>
@@ -2624,7 +2646,7 @@
             <tbody>
               <!-- Empty State (When no registered systems exist or match) -->
               <tr *ngIf="systemRecords().length === 0" class="empty-state-row">
-                <td colspan="6" class="empty-state-cell">
+                <td colspan="7" class="empty-state-cell">
                   <div class="empty-state-content">
                     <div class="empty-icon-wrap">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -2636,11 +2658,11 @@
                     </div>
                     <h3 class="empty-title">No systems found</h3>
                     <p class="empty-desc">
-                      {{ tableSearchQuery()
-                      ? 'No systems on this page match your search. Try clearing the search.'
+                      {{ (tableSearchQuery() || systemStatusFilter() !== 'all')
+                      ? 'No systems on this page match your search or status filter. Try clearing the filters.'
                       : 'There are currently no registered systems in this account.' }}
                     </p>
-                    <div class="empty-actions" *ngIf="tableSearchQuery()">
+                    <div class="empty-actions" *ngIf="tableSearchQuery() || systemStatusFilter() !== 'all'">
                       <button type="button" class="btn-empty-clear" (click)="clearSystemFilters()">Clear
                         filters</button>
                     </div>
@@ -2656,10 +2678,21 @@
                 <td class="cell-name" data-label="System name">
                   <button type="button" class="system-name-btn" (click)="openDeviceDetails(record.id)"
                     title="View device details">{{ record.systemName || record.deviceCode }}</button>
+                  <small class="cell-sub" *ngIf="record.systemName && record.deviceCode">{{ record.deviceCode }}</small>
                 </td>
                 <!-- 3. Serial Number (string with leading zeros preserved) -->
                 <td class="cell-sn" data-label="SN">
                   <span class="sn-code">{{ record.serialNumber }}</span>
+                </td>
+                <!-- Live status from the latest reading (separate from the registration status) -->
+                <td class="cell-live" data-label="Live status">
+                  <span class="live-pill" [class.live-online]="liveStatusOf(record.id) === 'ONLINE'"
+                    [class.live-warning]="liveStatusOf(record.id) === 'WARNING'"
+                    [class.live-offline]="liveStatusOf(record.id) === 'OFFLINE'"
+                    [class.live-nodata]="liveStatusOf(record.id) === 'NO_DATA'">
+                    <i aria-hidden="true"></i>{{ liveLabel(record.id) }}
+                  </span>
+                  <small class="cell-sub" *ngIf="lastSeenText(record.id)">{{ lastSeenText(record.id) }}</small>
                 </td>
                 <!-- 4. Registration Status (ACTIVE is lifecycle, not telemetry) -->
                 <td class="cell-status" data-label="Registration status">
@@ -2670,9 +2703,9 @@
                 </td>
                 <!-- 5. User display info -->
                 <td class="cell-user" data-label="User">
-                  <span class="user-text">{{ record.customerEmails && record.customerEmails.length > 0 ?
-                    record.customerEmails.join(', ') : (record.ownerUserId !== null ? 'User #' + record.ownerUserId :
-                    'Unassigned') }}</span>
+                  <span class="user-chip" *ngFor="let email of (record.customerEmails || [])">{{ email }}</span>
+                  <span class="user-text" *ngIf="!record.customerEmails || record.customerEmails.length === 0">{{
+                    record.ownerUserId !== null ? 'User #' + record.ownerUserId : 'Unassigned' }}</span>
                 </td>
                 <!-- 6. Distributor (each device/user belongs to exactly one distributor) -->
                 <td class="cell-distributor" data-label="Distributor">

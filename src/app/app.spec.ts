@@ -25,6 +25,7 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
     listDevices: any;
     getDevice: any;
     getStatusSummary: any;
+    getConnectionStatus: any;
   };
   let mockManagementService: {
     registerDevice: any;
@@ -71,7 +72,8 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
       verifyDistributor: vi.fn(),
       listDevices: vi.fn().mockReturnValue(of({ success: true, message: 'OK', data: { content: [] } })),
       getDevice: vi.fn(),
-      getStatusSummary: vi.fn().mockReturnValue(of({ success: true, message: 'OK', data: null }))
+      getStatusSummary: vi.fn().mockReturnValue(of({ success: true, message: 'OK', data: null })),
+      getConnectionStatus: vi.fn().mockReturnValue(of({ success: true, message: 'OK', data: [] }))
     };
 
     mockManagementService = {
@@ -656,6 +658,56 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
 
       app.systemRecordsService.clear();
       expect(app.onlineSystemsCount()).toBe('—');
+    });
+
+    it('System list shows the live status of each system and the status filter narrows the page', () => {
+      const now = new Date().toISOString();
+      const old = new Date(Date.now() - 3 * 3600 * 1000).toISOString();
+      mockDeviceAccessService.getConnectionStatus.mockReturnValue(of({
+        success: true, message: 'OK',
+        data: [
+          { deviceId: 1, status: 'ONLINE', lastReadingAt: now },
+          { deviceId: 2, status: 'WARNING', lastReadingAt: now },
+          { deviceId: 3, status: 'OFFLINE', lastReadingAt: old },
+          { deviceId: 4, status: 'NO_DATA', lastReadingAt: null }
+        ]
+      }));
+      const records = [1, 2, 3, 4].map(id => ({ id, systemName: 'S' + id, deviceCode: 'halo1200-' + id, serialNumber: '26110000' + id, status: 'ACTIVE', customerEmails: [], ownerUserId: null }));
+      app.systemRecordsService.devices.set(records as any);
+      app.systemRecordsService.refreshLiveStatus();
+
+      expect(app.liveLabel(1)).toBe('Online');
+      expect(app.liveLabel(2)).toBe('Warning');
+      expect(app.liveLabel(3)).toBe('Offline');
+      expect(app.liveLabel(4)).toBe('No data');
+      expect(app.liveLabel(99)).toBe('—');
+      expect(app.lastSeenText(1)).toMatch(/^\d+ s ago$/);
+      expect(app.lastSeenText(3)).toBe('3 h ago');
+      expect(app.lastSeenText(4)).toBe('');
+
+      const ids = () => app.systemRecordsService.filteredSystems().map(d => d.id);
+      expect(ids()).toEqual([1, 2, 3, 4]);
+      app.selectStatusFilter('online');
+      expect(ids()).toEqual([1, 2]);            // a warning system is also online
+      expect(app.statusFilterLabel()).toBe('Online');
+      app.selectStatusFilter('warning');
+      expect(ids()).toEqual([2]);
+      app.selectStatusFilter('offline');
+      expect(ids()).toEqual([3]);
+      app.selectStatusFilter('nodata');
+      expect(ids()).toEqual([4]);
+      expect(app.statusFilterLabel()).toBe('No data');
+      app.selectStatusFilter('all');
+      expect(ids()).toEqual([1, 2, 3, 4]);
+    });
+
+    it('status filter options show whole-fleet counts only when they are known', () => {
+      expect(app.statusOptionCount('online')).toBeNull();
+      app.systemRecordsService.fleetStatus.set({ total: 7, online: 4, warning: 1, offline: 2, noData: 1, onlineWithinSeconds: 30 });
+      expect(app.statusOptionCount('online')).toBe(4);
+      expect(app.statusOptionCount('warning')).toBe(1);
+      expect(app.statusOptionCount('offline')).toBe(2);
+      expect(app.statusOptionCount('nodata')).toBe(1);
     });
 
     it('other roles never load the enquiries', () => {
