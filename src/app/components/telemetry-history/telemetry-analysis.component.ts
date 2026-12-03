@@ -192,54 +192,60 @@ export function presetPeriod(
   styles: [`
     :host { display:block; margin-bottom:24px; }
     .analysis-panel {
-      background:#141820; border:1px solid #303743;
-      border-radius:16px; padding:20px; color:#e5e7eb;
+      background:linear-gradient(180deg,#131f2c 0%,#0f1923 100%); border:1px solid #1f3044;
+      border-radius:14px; padding:20px 22px; color:#e6eef8;
     }
     h3 { margin:0; font-size:18px; font-weight:600; }
     h4 { margin:0 0 16px; font-size:14px; font-weight:600; }
     p, small, label, button, select, input { font-size:13px; }
-    p { color:#aeb8c7; line-height:1.6; }
+    p { color:#8aa1bb; line-height:1.6; }
     .analysis-controls {
       display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end;
       margin:18px 0;
     }
-    label { display:flex; flex-direction:column; gap:7px; color:#bdc8d8; }
+    label { display:flex; flex-direction:column; gap:7px; color:#8aa1bb; }
     input, select, button {
-      padding:9px 11px; background:#202938; color:#edf2f7;
-      border:1px solid #475569; border-radius:8px; font-family:inherit;
+      padding:9px 11px; background:#16283a; color:#e6eef8;
+      border:1px solid #2a4560; border-radius:8px; font-family:inherit;
     }
     input { color-scheme:dark; }
     button { cursor:pointer; }
     button:disabled { opacity:.45; cursor:default; }
     :is(button,input,select,.analysis-scroll):focus-visible {
-      outline:2px solid #60a5fa; outline-offset:3px;
+      outline:2px solid #22d3ee; outline-offset:3px;
     }
     .analysis-cards {
       display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
       gap:12px; margin:18px 0;
     }
     article {
-      padding:16px; background:#1b2230;
-      border:1px solid #354054; border-radius:12px;
+      padding:16px; background:#0f1923;
+      border:1px solid #1f3044; border-radius:12px;
     }
     .extremes { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
     .extremes div { display:flex; flex-direction:column; gap:8px; }
-    .extremes span, small { color:#aeb8c7; }
+    .extremes span, small { color:#8aa1bb; }
     strong { font-size:19px; font-variant-numeric:tabular-nums; }
     article > small { display:block; margin-top:16px; }
     .analysis-scroll { overflow-x:auto; }
     table { width:100%; border-collapse:collapse; font-size:12px; }
     th, td {
       padding:11px; text-align:left; white-space:nowrap;
-      border-bottom:1px solid #303743;
+      border-bottom:1px solid #1f3044;
     }
-    caption { text-align:left; padding:10px 0; color:#aeb8c7; }
+    caption { text-align:left; padding:10px 0; color:#8aa1bb; }
     .analysis-pagination {
       display:flex; justify-content:space-between; align-items:center;
       gap:12px; margin-top:16px; font-size:13px;
     }
     .analysis-error { color:#fca5a5; }
     .analysis-note { margin-bottom:0; }
+    button:not(:disabled):hover { border-color:#22d3ee; color:#22d3ee; }
+    th { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:#8aa1bb; font-weight:500; }
+    tbody tr:hover td { background:rgba(34,211,238,.05); }
+    h3::before { content:""; display:inline-block; width:4px; height:16px; margin-right:10px; border-radius:2px; background:#22d3ee; vertical-align:-2px; }
+    .extremes div:first-child strong { color:#7dd3fc; }
+    .extremes div:last-child strong { color:#fbbf24; }
   `],
 })
 export class TelemetryAnalysisComponent implements OnChanges, OnDestroy {

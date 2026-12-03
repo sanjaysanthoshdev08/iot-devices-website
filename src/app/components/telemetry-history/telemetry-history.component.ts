@@ -115,32 +115,32 @@ import {
   styles: [`
     :host { display:block; margin-top:24px; }
     .history-panel {
-      background:#141820; border:1px solid #303743;
-      border-radius:16px; padding:20px; color:#e5e7eb;
+      background:linear-gradient(180deg,#131f2c 0%,#0f1923 100%); border:1px solid #1f3044;
+      border-radius:14px; padding:20px 22px; color:#e6eef8;
     }
     .history-heading {
       display:flex; justify-content:space-between;
       align-items:center; gap:16px; flex-wrap:wrap;
     }
     h3 { margin:0; font-size:18px; font-weight:600; }
-    p { font-size:13px; line-height:1.6; color:#aeb8c7; }
+    p { font-size:13px; line-height:1.6; color:#8aa1bb; }
     button {
-      padding:8px 14px; border:1px solid #475569;
-      background:#202938; color:#edf2f7;
+      padding:8px 14px; border:1px solid #2a4560;
+      background:#16283a; color:#e6eef8;
       border-radius:8px; cursor:pointer; font:inherit; font-size:13px;
     }
     button:disabled { opacity:.45; cursor:default; }
     button:focus-visible, .history-scroll:focus-visible {
-      outline:2px solid #60a5fa; outline-offset:3px;
+      outline:2px solid #22d3ee; outline-offset:3px;
     }
     .history-scroll { overflow-x:auto; margin-top:12px; }
     table { width:100%; border-collapse:collapse; font-size:12px; }
-    caption { text-align:left; color:#aeb8c7; padding:8px 0; }
+    caption { text-align:left; color:#8aa1bb; padding:8px 0; }
     th, td {
       text-align:left; padding:11px 12px;
-      border-bottom:1px solid #303743; white-space:nowrap;
+      border-bottom:1px solid #1f3044; white-space:nowrap;
     }
-    th { color:#b8c4d6; font-weight:500; }
+    th { color:#8aa1bb; font-weight:500; }
     td { font-variant-numeric:tabular-nums; }
     .history-pagination {
       display:flex; align-items:center; justify-content:space-between;
@@ -148,6 +148,10 @@ import {
     }
     .history-error p { color:#fca5a5; }
     .history-note { margin-bottom:0; }
+    button:not(:disabled):hover { border-color:#22d3ee; color:#22d3ee; }
+    th { font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+    tbody tr:hover td { background:rgba(34,211,238,.05); }
+    h3::before { content:""; display:inline-block; width:4px; height:16px; margin-right:10px; border-radius:2px; background:#22d3ee; vertical-align:-2px; }
   `],
 })
 export class TelemetryHistoryComponent implements OnChanges, OnDestroy {
