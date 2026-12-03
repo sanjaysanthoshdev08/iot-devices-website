@@ -10664,3 +10664,13 @@
     min-height: 44px;
   }
 }
+
+/* Touch screens: narrow icon buttons (close, menu, back) get a finger-sized width (height was already 44 px) */
+@media (pointer: coarse) {
+  .systems-sidebar-close-mobile,
+  .systems-mobile-toggle,
+  .systems-return-btn,
+  .modal-close-btn {
+    min-width: 44px;
+  }
+}
