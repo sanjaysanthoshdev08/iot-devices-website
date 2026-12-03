@@ -709,7 +709,6 @@ export class App implements AfterViewInit, OnDestroy {
     this.loadAlerts();
   }
 
-  /** "12 min ago" style text for an alert time. */
   readonly reportDays = signal(7);
   readonly isReportBusy = signal(false);
   readonly reportError = signal<string | null>(null);
@@ -742,6 +741,7 @@ export class App implements AfterViewInit, OnDestroy {
     });
   }
 
+  /** "12 min ago" style text for an alert time. */
   alertAgo(iso: string): string {
     const sec = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
     if (sec < 60) return 'just now';

@@ -3344,5 +3344,60 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
         expect(app.isDashboardOpen()).toBe(false);
       });
     });
+  describe('Alerts page and CSV report', () => {
+    beforeEach(() => {
+      mockAuthService.isAuthenticated.set(true);
+      mockAuthService.currentUser.set({
+        id: 1, name: 'Admin Charlie', email: 'charlie@hykon.com', role: 'HYKON_ADMIN', status: 'ACTIVE'
+      });
+      fixture.detectChanges();
+    });
+
+    it('loads the alert list and shows the open count from the backend', () => {
+      const alert = {
+        id: 1, deviceId: 58, deviceCode: 'halo1200-100', systemName: 'Shed', type: 'BATTERY_LOW',
+        severity: 'CRITICAL', message: 'Battery is at 8%.', openedAt: new Date().toISOString(), resolvedAt: null,
+      };
+      mockDeviceAccessService.getAlerts.mockReturnValue(of({ success: true, message: 'OK', data: [alert] }));
+      mockDeviceAccessService.getAlertCount.mockReturnValue(of({ success: true, message: 'OK', data: { open: 1 } }));
+
+      app.loadAlerts();
+      app.loadAlertCount();
+
+      expect(app.alertList().length).toBe(1);
+      expect(app.alertsError()).toBe('');
+      expect(app.alertCount()).toBe(1);
+    });
+
+    it('switching to All asks the backend for all alerts', () => {
+      app.setAlertFilter('all');
+      expect(mockDeviceAccessService.getAlerts).toHaveBeenCalledWith('all');
+    });
+
+    it('shows a friendly message when alerts cannot be loaded', () => {
+      mockDeviceAccessService.getAlerts.mockReturnValue(throwError(() => new Error('down')));
+      app.loadAlerts();
+      expect(app.alertsError()).toContain('Could not load alerts');
+    });
+
+    it('formats alert ages and type labels', () => {
+      const ago = (s: number) => new Date(Date.now() - s * 1000).toISOString();
+      expect(app.alertAgo(ago(5))).toBe('just now');
+      expect(app.alertAgo(ago(12 * 60))).toBe('12 min ago');
+      expect(app.alertAgo(ago(3 * 3600))).toBe('3 h ago');
+      expect(app.alertAgo(ago(2 * 86400))).toBe('2 d ago');
+      expect(app.alertTypeLabel('GRID_LOST')).toBe('Grid lost');
+      expect(app.alertTypeLabel('OFFLINE')).toBe('Offline');
+    });
+
+    it('report period only accepts 1 to 366 days', () => {
+      app.setReportDays('30');
+      expect(app.reportDays()).toBe(30);
+      app.setReportDays('9999');
+      expect(app.reportDays()).toBe(7);
+      app.setReportDays('abc');
+      expect(app.reportDays()).toBe(7);
+    });
+  });
   });
 });
