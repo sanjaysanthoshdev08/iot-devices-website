@@ -62,6 +62,28 @@ public class AdminRecordService {
         return branches.save(b);
     }
 
+    /** Switch a distributor ACTIVE / INACTIVE. Nothing is deleted; an inactive one cannot be used to claim or verify devices. */
+    public Distributor setDistributorStatus(Long id, String status) {
+        Distributor d = distributors.findById(id).orElseThrow(() -> notFound("Distributor not found"));
+        d.setStatus(requireStatus(status));
+        return distributors.save(d);
+    }
+
+    /** Switch a branch ACTIVE / INACTIVE. Nothing is deleted; devices and readings stay as they are. */
+    public DistributorBranch setBranchStatus(Long id, String status) {
+        DistributorBranch b = branches.findById(id).orElseThrow(() -> notFound("Branch not found"));
+        b.setStatus(requireStatus(status));
+        return branches.save(b);
+    }
+
+    private String requireStatus(String status) {
+        String s = status == null ? "" : status.trim().toUpperCase();
+        if (!s.equals("ACTIVE") && !s.equals("INACTIVE")) {
+            throw bad("Status must be ACTIVE or INACTIVE.");
+        }
+        return s;
+    }
+
     public DeleteResult deleteBranch(Long id) {
         DistributorBranch b = branches.findById(id).orElseThrow(() -> notFound("Branch not found"));
         Long deviceCount = jdbc.queryForObject("SELECT COUNT(*) FROM devices WHERE branch_id = ?", Long.class, id);

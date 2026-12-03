@@ -136,4 +136,42 @@ class AdminRecordServiceTest {
         verify(b).setAddress(null);
         verify(b).setPincode("682030");
     }
+
+    @Test
+    void aBranchCanBeSwitchedInactiveAndBackWithoutDeletingAnything() {
+        DistributorBranch br = mock(DistributorBranch.class);
+        when(branches.findById(7L)).thenReturn(Optional.of(br));
+        when(branches.save(br)).thenReturn(br);
+
+        service.setBranchStatus(7L, " inactive ");
+        verify(br).setStatus("INACTIVE");
+
+        service.setBranchStatus(7L, "ACTIVE");
+        verify(br).setStatus("ACTIVE");
+        assertTrue(updates.isEmpty());
+    }
+
+    @Test
+    void aDistributorCanBeSwitchedInactive() {
+        Distributor d = mock(Distributor.class);
+        when(distributors.findById(3L)).thenReturn(Optional.of(d));
+        when(distributors.save(d)).thenReturn(d);
+
+        service.setDistributorStatus(3L, "INACTIVE");
+
+        verify(d).setStatus("INACTIVE");
+    }
+
+    @Test
+    void aStatusOtherThanActiveOrInactiveIsRejectedAndAnUnknownRecordIsNotFound() {
+        DistributorBranch br = mock(DistributorBranch.class);
+        when(branches.findById(7L)).thenReturn(Optional.of(br));
+
+        assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class,
+                () -> service.setBranchStatus(7L, "ARCHIVED")).getStatusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class,
+                () -> service.setBranchStatus(7L, null)).getStatusCode());
+        assertEquals(HttpStatus.NOT_FOUND, assertThrows(ResponseStatusException.class,
+                () -> service.setDistributorStatus(99L, "ACTIVE")).getStatusCode());
+    }
 }

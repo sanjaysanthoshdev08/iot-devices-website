@@ -32,6 +32,26 @@ public class AdminRecordController {
                 new DistributorSummary(d.getId(), d.getDistributorCode(), d.getName(), d.getState(), d.getDistrict(), d.getStatus())));
     }
 
+    public record StatusBody(String status) {}
+
+    @PostMapping("/api/v1/admin/distributors/{id}/status")
+    public ResponseEntity<ApiResponse<DistributorSummary>> setDistributorStatus(
+            @PathVariable("id") Long id, @RequestBody StatusBody body
+    ) {
+        var d = service.setDistributorStatus(id, body.status());
+        return ResponseEntity.ok(ApiResponse.success("Distributor " + d.getStatus().toLowerCase(),
+                new DistributorSummary(d.getId(), d.getDistributorCode(), d.getName(), d.getState(), d.getDistrict(), d.getStatus())));
+    }
+
+    @PostMapping("/api/v1/admin/branches/{id}/status")
+    public ResponseEntity<ApiResponse<BranchSummary>> setBranchStatus(
+            @PathVariable("id") Long id, @RequestBody StatusBody body
+    ) {
+        var b = service.setBranchStatus(id, body.status());
+        return ResponseEntity.ok(ApiResponse.success("Branch " + b.getStatus().toLowerCase(),
+                new BranchSummary(b.getId(), b.getBranchCode(), b.getName(), b.getLocation(), b.getAddress(), b.getPincode(), b.getStatus())));
+    }
+
     @DeleteMapping("/api/v1/admin/distributors/{id}")
     public ResponseEntity<ApiResponse<AdminRecordService.DeleteResult>> deleteDistributor(@PathVariable("id") Long id) {
         var result = service.deleteDistributor(id);
