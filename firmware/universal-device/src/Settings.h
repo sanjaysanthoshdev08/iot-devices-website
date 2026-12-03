@@ -3,6 +3,12 @@
 
 #define FIRMWARE_VERSION "1.0.0"
 
+// Server address built into the program (set in platformio.ini, see README). When it is set, the setup
+// page already knows the server, so the customer only enters Wi-Fi and the activation code.
+#ifndef DEFAULT_SERVER_URL
+#define DEFAULT_SERVER_URL ""
+#endif
+
 // Everything that makes THIS ESP32 different from another one. It is saved in the chip's own flash
 // memory (not in the program), which is why the same program file can run on every ESP32.
 struct DeviceSettings {

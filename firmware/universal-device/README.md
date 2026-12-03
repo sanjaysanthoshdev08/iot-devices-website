@@ -28,6 +28,18 @@ opens the setup page again and shows what to correct.
 
 **Factory reset:** hold the BOOT button while powering on and keep holding for 5 seconds.
 
+## Built-in server address (recommended for customer units)
+
+Add this to `build_flags` in `platformio.ini` before flashing, with your real address:
+
+```
+'-DDEFAULT_SERVER_URL="https://api.yourdomain.com"'
+```
+
+The setup page then already knows the server and hides the field under **Advanced: server address**, so the
+customer only chooses the Wi-Fi, types its password and the activation code from the label. Without this
+line, the setup page asks for the server address as before.
+
 ## What the program does
 
 - `Settings` keeps the saved values. `Portal` is the setup Wi-Fi and page.

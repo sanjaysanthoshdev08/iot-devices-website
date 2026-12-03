@@ -8,7 +8,7 @@ void loadSettings(DeviceSettings& s) {
   p.begin(NS, true);                       // read-only
   s.wifiSsid       = p.getString("ssid", "");
   s.wifiPass       = p.getString("pass", "");
-  s.serverUrl      = p.getString("server", "");
+  s.serverUrl      = p.getString("server", DEFAULT_SERVER_URL);   // the built-in address unless one was saved
   s.deviceCode     = p.getString("code", "");
   s.serial         = p.getString("serial", "");
   s.activationCode = p.getString("act", "");

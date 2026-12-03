@@ -49,7 +49,11 @@ static String page(const DeviceSettings& s, const String& message, const std::ve
   for (const auto& n : networks) h += "<option value=\"" + esc(n) + "\">";
   h += "</datalist>";
   h += field("Wi-Fi password", "pass", "", "password", "Leave empty only for an open network.");
+  // With a built-in server address the customer does not need to see it (kept under "Advanced").
+  const bool serverBuiltIn = String(DEFAULT_SERVER_URL).length() > 0;
+  if (serverBuiltIn) h += "<details style=\"margin-top:12px\"><summary style=\"color:#64748b;font-size:.85rem\">Advanced: server address</summary>";
   h += field("Server address", "server", s.serverUrl, "text", "For example https://api.yourdomain.com");
+  if (serverBuiltIn) h += "</details>";
   h += field("Device ID", "code", s.deviceCode, "text", "Printed on the label.");
   h += field("Serial number", "serial", s.serial, "text", "Printed on the label.");
   h += field("Activation code", "act", "", "text", "From the label, like ABCD-2345-WXYZ. Leave empty to keep the existing key.");
