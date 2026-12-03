@@ -2027,6 +2027,7 @@ export class App implements AfterViewInit, OnDestroy {
     }
 
     const currentReq = ++this.systemsRequestId;
+    this.loadFleetStatus();   // the Online / Warning / Offline cards above the list
     this.systemRecordsService.loadSystems(page, this.pageSize()).subscribe({
       next: (res) => {
         if (currentReq !== this.systemsRequestId || !this.isAuthenticated() || !this.isDashboardAuthorized()) {
