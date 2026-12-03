@@ -21,13 +21,16 @@ public class DeviceQueryController {
 
     private final DeviceQueryService queryService;
     private final SessionAccessPolicyService accessPolicy;
+    private final com.hykon.iot_backend.service.DeviceStatusSummaryService summaryService;
 
     public DeviceQueryController(
             DeviceQueryService queryService,
-            SessionAccessPolicyService accessPolicy
+            SessionAccessPolicyService accessPolicy,
+            com.hykon.iot_backend.service.DeviceStatusSummaryService summaryService
     ) {
         this.queryService = queryService;
         this.accessPolicy = accessPolicy;
+        this.summaryService = summaryService;
     }
 
     @GetMapping
@@ -45,6 +48,18 @@ public class DeviceQueryController {
         return ResponseEntity.ok(ApiResponse.success(
                 "Devices retrieved successfully",
                 DevicePageResponse.from(devices)
+        ));
+    }
+
+    /** Live Online / Warning / Offline counts for the Overview page (same visibility as the device list). */
+    @GetMapping("/status-summary")
+    public ResponseEntity<ApiResponse<com.hykon.iot_backend.dto.DeviceStatusSummary>> statusSummary(
+            Authentication authentication
+    ) {
+        accessPolicy.requireVerified(authentication);
+        return ResponseEntity.ok(ApiResponse.success(
+                "Device status summary retrieved successfully",
+                summaryService.summaryFor(authentication.getName())
         ));
     }
 
