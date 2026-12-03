@@ -10474,3 +10474,58 @@
     color: #8aa1bb;
   }
 }
+
+/* ===== Overview: fleet health bar under the summary headline ===== */
+.fleet-health {
+  margin-top: 14px;
+}
+
+.fleet-health-bar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.fleet-health-bar span {
+  flex: 0 1 0;
+  min-width: 0;
+  height: 100%;
+  transition: flex-grow 0.6s ease;
+}
+
+.fleet-health-bar .seg-ok { background: linear-gradient(90deg, #10b981, #34d399); }
+.fleet-health-bar .seg-warn { background: linear-gradient(90deg, #d97706, #fbbf24); }
+.fleet-health-bar .seg-off { background: #64748b; }
+.fleet-health-bar .seg-none { background: rgba(255, 255, 255, 0.16); }
+
+.fleet-health-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: #8aa1bb;
+}
+
+.fleet-health-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fleet-health-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.fleet-health-legend .dot-ok { background: #34d399; }
+.fleet-health-legend .dot-warn { background: #fbbf24; }
+.fleet-health-legend .dot-off { background: #64748b; }
+.fleet-health-legend .dot-none { background: rgba(255, 255, 255, 0.3); }

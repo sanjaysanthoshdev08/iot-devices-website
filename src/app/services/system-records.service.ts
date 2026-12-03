@@ -1,5 +1,5 @@
 import { Injectable, computed, signal, inject } from '@angular/core';
-import { DeviceAccessService, DeviceResponse, DevicePageResponse } from './device-access.service';
+import { DeviceAccessService, DeviceResponse, DevicePageResponse, DeviceStatusSummary } from './device-access.service';
 import { Observable } from 'rxjs';
 import { ApiResponse } from './auth.service';
 
@@ -42,9 +42,12 @@ export class SystemRecordsService {
     }
     return this.totalElements();
   });
-  readonly onlineCount = computed(() => '—');
-  readonly warningCount = computed(() => '—');
-  readonly offlineCount = computed(() => '—');
+  // Live status counts come from the backend status summary once it has loaded; until then (or if it
+  // fails) they stay "—", never a made-up zero.
+  readonly fleetStatus = signal<DeviceStatusSummary | null>(null);
+  readonly onlineCount = computed(() => { const f = this.fleetStatus(); return f ? f.online : '—'; });
+  readonly warningCount = computed(() => { const f = this.fleetStatus(); return f ? f.warning : '—'; });
+  readonly offlineCount = computed(() => { const f = this.fleetStatus(); return f ? f.offline : '—'; });
 
   // Filtered dataset for the table view on the current page
   readonly filteredSystems = computed(() => {
@@ -124,6 +127,7 @@ export class SystemRecordsService {
    * Clear all records and pagination state on logout/new login/auth clear
    */
   clear() {
+    this.fleetStatus.set(null);
     this.devices.set([]);
     this.currentPage.set(0);
     this.totalElements.set(0);

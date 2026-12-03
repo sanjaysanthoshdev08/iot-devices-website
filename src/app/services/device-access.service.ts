@@ -84,6 +84,18 @@ const DEVICE_CLAIM_URL = 'http://localhost:8080/api/v1/user/devices/claim';
 const DISTRIBUTOR_VERIFY_URL = 'http://localhost:8080/api/v1/distributor/access/verify';
 const DEVICES_URL = 'http://localhost:8080/api/v1/devices';
 
+/** Live fleet status for the signed-in account (Overview page). */
+export interface DeviceStatusSummary {
+  total: number;
+  online: number;
+  /** online devices with a fault or a battery under 20% (counted inside online) */
+  warning: number;
+  offline: number;
+  /** devices that have never sent a reading */
+  noData: number;
+  onlineWithinSeconds: number;
+}
+
 // ─── Service ─────────────────────────────────────────────────────────────────
 
 @Injectable({ providedIn: 'root' })
@@ -142,6 +154,15 @@ export class DeviceAccessService {
       DEVICES_URL,
       { params }
     );
+  }
+
+  /**
+   * Live Online / Warning / Offline / No data counts, same visibility as the device list.
+   *
+   * GET /api/v1/devices/status-summary
+   */
+  getStatusSummary(): Observable<ApiResponse<DeviceStatusSummary>> {
+    return this.http.get<ApiResponse<DeviceStatusSummary>>(`${DEVICES_URL}/status-summary`);
   }
 
   /**

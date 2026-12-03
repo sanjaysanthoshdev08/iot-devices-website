@@ -24,6 +24,7 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
     verifyDistributor: any;
     listDevices: any;
     getDevice: any;
+    getStatusSummary: any;
   };
   let mockManagementService: {
     registerDevice: any;
@@ -69,7 +70,8 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
       verifyDevice: vi.fn(),
       verifyDistributor: vi.fn(),
       listDevices: vi.fn().mockReturnValue(of({ success: true, message: 'OK', data: { content: [] } })),
-      getDevice: vi.fn()
+      getDevice: vi.fn(),
+      getStatusSummary: vi.fn().mockReturnValue(of({ success: true, message: 'OK', data: null }))
     };
 
     mockManagementService = {
@@ -618,6 +620,42 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
       expect(mockManagementService.deleteDistributor).toHaveBeenCalledWith(3);
       expect(app.manageDistributor()).toBeNull();
       confirm.mockRestore();
+    });
+
+    it('Overview shows live Online / Warning / Offline numbers once the status summary loads', () => {
+      mockAuthService.isAuthenticated.set(true);
+      // before the summary arrives the cards stay at the honest dash
+      expect(app.onlineSystemsCount()).toBe('—');
+      expect(app.warningSystemsCount()).toBe('—');
+      expect(app.offlineSystemsCount()).toBe('—');
+
+      mockDeviceAccessService.getStatusSummary.mockReturnValue(of({
+        success: true, message: 'OK',
+        data: { total: 5, online: 3, warning: 1, offline: 1, noData: 1, onlineWithinSeconds: 30 }
+      }));
+      app.loadFleetStatus();
+
+      expect(app.onlineSystemsCount()).toBe(3);
+      expect(app.warningSystemsCount()).toBe(1);
+      expect(app.offlineSystemsCount()).toBe(1);
+      expect(app.fleetStatus()?.noData).toBe(1);
+    });
+
+    it('a failed status refresh keeps the previous numbers and never shows a made-up zero', () => {
+      mockAuthService.isAuthenticated.set(true);
+      mockDeviceAccessService.getStatusSummary.mockReturnValue(of({
+        success: true, message: 'OK',
+        data: { total: 2, online: 2, warning: 0, offline: 0, noData: 0, onlineWithinSeconds: 30 }
+      }));
+      app.loadFleetStatus();
+      expect(app.onlineSystemsCount()).toBe(2);
+
+      mockDeviceAccessService.getStatusSummary.mockReturnValue(throwError(() => ({ status: 500 })));
+      app.loadFleetStatus();
+      expect(app.onlineSystemsCount()).toBe(2);
+
+      app.systemRecordsService.clear();
+      expect(app.onlineSystemsCount()).toBe('—');
     });
 
     it('other roles never load the enquiries', () => {

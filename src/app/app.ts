@@ -90,6 +90,18 @@ export class App implements AfterViewInit, OnDestroy {
       onCleanup(() => untracked(() => this.telemetry.stop()));
     });
 
+    // Refresh the live fleet status every 15 seconds while the Overview or Device page is open.
+    effect((onCleanup) => {
+      const watching = isPlatformBrowser(this.platformId)
+        && this.isAuthenticated()
+        && this.isDashboardAuthorized()
+        && this.isDashboardOpen()
+        && (this.activeDashboardNav() === 'overview' || this.activeDashboardNav() === 'systems');
+      if (!watching) return;
+      const timer = setInterval(() => untracked(() => this.loadFleetStatus()), 15000);
+      onCleanup(() => clearInterval(timer));
+    });
+
     // Add-device progress: remember that this device was waiting for its first readings,
     // so "Connected, receiving data" can be shown when they arrive.
     effect(() => {
@@ -627,6 +639,7 @@ export class App implements AfterViewInit, OnDestroy {
   }
 
   loadOverviewDevices() {
+    this.loadFleetStatus();
     this.systemRecordsService.isOverviewLoading.set(true);
     this.systemRecordsService.isOverviewError.set('');
     this.deviceAccessService.listDevices(0, 1).subscribe({
@@ -642,6 +655,21 @@ export class App implements AfterViewInit, OnDestroy {
 
   retryLoadOverviewDevices() {
     this.loadOverviewDevices();
+  }
+
+  /** Live fleet status (Online / Warning / Offline / No data) shown on the Overview and Device pages. */
+  readonly fleetStatus = this.systemRecordsService.fleetStatus;
+
+  loadFleetStatus() {
+    if (!this.isAuthenticated()) return;
+    this.deviceAccessService.getStatusSummary().subscribe({
+      next: (res) => {
+        if (res?.data) this.systemRecordsService.fleetStatus.set(res.data);
+      },
+      error: () => {
+        // keep the previous numbers (or "—"); the next refresh tries again
+      }
+    });
   }
 
   loadDistributorDirectory() {

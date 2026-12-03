@@ -1845,8 +1845,14 @@
                 </ng-container>
                 <ng-container
                   *ngIf="!systemRecordsService.isOverviewLoading() && !systemRecordsService.isOverviewError()">
-                  {{ totalSystemsCount() }} registered device{{ totalSystemsCount() !== 1 ? 's' : '' }}.<br>
-                  Live monitoring not yet available.
+                  <ng-container *ngIf="fleetStatus() as fs; else noLiveStatus">
+                    {{ fs.online }} of {{ fs.total }} system{{ fs.total !== 1 ? 's' : '' }} online.<br>
+                    {{ fs.warning > 0 ? fs.warning + ' need attention.' : 'All reporting systems look healthy.' }}
+                  </ng-container>
+                  <ng-template #noLiveStatus>
+                    {{ totalSystemsCount() }} registered device{{ totalSystemsCount() !== 1 ? 's' : '' }}.<br>
+                    Live monitoring not yet available.
+                  </ng-template>
                 </ng-container>
                 <ng-container *ngIf="systemRecordsService.isOverviewError()">
                   Unable to load device count.
@@ -1854,6 +1860,23 @@
                     style="margin-left:8px;padding:2px 8px;font-size:12px;cursor:pointer;">Retry</button>
                 </ng-container>
               </h2>
+
+              <!-- Fleet health bar: share of systems that are healthy, need attention, offline or never reported -->
+              <div class="fleet-health" *ngIf="fleetStatus() as fs">
+                <div class="fleet-health-bar" role="img"
+                  [attr.aria-label]="fs.online + ' online, ' + fs.offline + ' offline, ' + fs.noData + ' not yet reporting'">
+                  <span class="seg-ok" [style.flex-grow]="fs.online - fs.warning"></span>
+                  <span class="seg-warn" [style.flex-grow]="fs.warning"></span>
+                  <span class="seg-off" [style.flex-grow]="fs.offline"></span>
+                  <span class="seg-none" [style.flex-grow]="fs.noData"></span>
+                </div>
+                <ul class="fleet-health-legend">
+                  <li><i class="dot-ok"></i>Healthy {{ fs.online - fs.warning }}</li>
+                  <li><i class="dot-warn"></i>Attention {{ fs.warning }}</li>
+                  <li><i class="dot-off"></i>Offline {{ fs.offline }}</li>
+                  <li><i class="dot-none"></i>No data yet {{ fs.noData }}</li>
+                </ul>
+              </div>
             </div>
 
             <!-- Inverter Hardware Unit Inset Panel -->
@@ -1978,7 +2001,7 @@
 
                 <div class="card-hero-num">{{ onlineSystemsCount() }}</div>
 
-                <span class="card-footer-lbl">Live monitoring not available</span>
+                <span class="card-footer-lbl">{{ fleetStatus() ? 'Reporting in the last ' + fleetStatus()!.onlineWithinSeconds + ' seconds' : 'Live monitoring not available' }}</span>
 
                 <svg class="card-corner-accent accent-online" viewBox="0 0 120 60" preserveAspectRatio="none"
                   aria-hidden="true">
@@ -2008,7 +2031,7 @@
                     <line x1="12" y1="8" x2="12" y2="12" />
                     <line x1="12" y1="16" x2="12.01" y2="16" />
                   </svg>
-                  <span>Live monitoring data is not available yet.</span>
+                  <span>{{ fleetStatus() ? 'Fault, or battery under 20%' : 'Live monitoring data is not available yet.' }}</span>
                 </div>
 
                 <svg class="card-corner-accent accent-warning" viewBox="0 0 120 60" preserveAspectRatio="none"
@@ -2031,7 +2054,7 @@
 
                 <div class="card-hero-num">{{ offlineSystemsCount() }}</div>
 
-                <span class="card-footer-lbl">Telemetry not yet connected</span>
+                <span class="card-footer-lbl">{{ fleetStatus() ? (fleetStatus()!.noData > 0 ? fleetStatus()!.noData + ' waiting for first reading' : 'No recent reading') : 'Telemetry not yet connected' }}</span>
 
                 <svg class="card-corner-accent accent-offline" viewBox="0 0 120 60" preserveAspectRatio="none"
                   aria-hidden="true">
@@ -2046,8 +2069,9 @@
           <!-- Bottom Footer Action Bar -->
           <footer class="dash-footer-bar">
             <div class="dash-footer-text">
-              <span>{{ totalSystemsCount() }} registered device{{ totalSystemsCount() !== 1 ? 's' : '' }}. Live
-                monitoring not yet available.</span>
+              <span *ngIf="fleetStatus() as fs; else footerNoLive">{{ fs.online }} of {{ fs.total }} system{{ fs.total !== 1 ? 's' : '' }} online right now. Updates every 15 seconds.</span>
+              <ng-template #footerNoLive><span>{{ totalSystemsCount() }} registered device{{ totalSystemsCount() !== 1 ? 's' : '' }}. Live
+                monitoring not yet available.</span></ng-template>
             </div>
 
             <div class="dash-footer-actions">
@@ -2446,7 +2470,7 @@
             <span class="card-label">Online</span>
           </div>
           <div class="metric-card-count metric-unavailable">{{ onlineSystemsCount() }}</div>
-          <span class="metric-unavailable-hint">Telemetry pending</span>
+          <span class="metric-unavailable-hint">{{ fleetStatus() ? 'Reporting now' : 'Telemetry pending' }}</span>
           <svg class="card-corner-accent accent-cyan" viewBox="0 0 160 80" fill="none" preserveAspectRatio="none"
             aria-hidden="true">
             <path d="M0,80 Q90,75 160,15" stroke="#00DCF5" stroke-width="1.2" opacity="0.45" />
@@ -2469,7 +2493,7 @@
             <span class="card-label">Warning</span>
           </div>
           <div class="metric-card-count metric-unavailable">{{ warningSystemsCount() }}</div>
-          <span class="metric-unavailable-hint">Telemetry pending</span>
+          <span class="metric-unavailable-hint">{{ fleetStatus() ? 'Fault or low battery' : 'Telemetry pending' }}</span>
           <svg class="card-corner-accent accent-amber" viewBox="0 0 160 80" fill="none" preserveAspectRatio="none"
             aria-hidden="true">
             <path d="M0,80 Q90,75 160,15" stroke="#FFAD08" stroke-width="1.2" opacity="0.45" />
@@ -2490,7 +2514,7 @@
             <span class="card-label">Offline</span>
           </div>
           <div class="metric-card-count metric-unavailable">{{ offlineSystemsCount() }}</div>
-          <span class="metric-unavailable-hint">Telemetry pending</span>
+          <span class="metric-unavailable-hint">{{ fleetStatus() ? 'No recent reading' : 'Telemetry pending' }}</span>
           <svg class="card-corner-accent accent-slate" viewBox="0 0 160 80" fill="none" preserveAspectRatio="none"
             aria-hidden="true">
             <path d="M0,80 Q90,75 160,15" stroke="#AEBED2" stroke-width="1.2" opacity="0.35" />
