@@ -77,3 +77,9 @@ Alerts are also emailed to the system's customers once the shop's email service 
 
 Contact your HYKON dealer or use the **Contact** page on the website. Have your Device ID and serial
 number ready.
+
+## Sign in with Google
+
+On the Login window, customers can press **Sign in with Google**. A customer whose Google email matches an existing account signs into that account; a new verified email creates a new customer account. Company, distributor and branch administrators always use email and password.
+
+Setup (owner): Google Cloud project "HYKON" → Google Auth Platform → Clients → the Web client. "Authorized JavaScript origins" must list every address the website runs on (`http://localhost:4200` for development; the real `https://` website address after deployment). The Client ID is public and lives in `backend/src/main/resources/application.properties` (`app.google.client-id`, or env `GOOGLE_CLIENT_ID`) and in `src/app/app.ts`. Before real customers use it, press **Publish app** on the OAuth consent screen.

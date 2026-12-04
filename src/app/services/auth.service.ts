@@ -153,6 +153,24 @@ export class AuthService {
     });
   }
 
+  /** "Sign in with Google": sends Google's sign-in token; the server checks it and logs the customer in. */
+  googleLogin(idToken: string): Observable<ApiResponse<LoginResponse>> {
+    return defer(() => {
+      this.clearSession();
+      const version = this.sessionVersion;
+
+      return this.http.post<ApiResponse<LoginResponse>>(
+        `${API_BASE_URL}/google`, { idToken }
+      ).pipe(
+        mergeMap(response => {
+          if (!this.isCurrentSession(version)) return EMPTY;
+          this.setSession(response.data);
+          return of(response);
+        })
+      );
+    });
+  }
+
   refreshSession(): Observable<ApiResponse<RefreshTokenResponse>> {
     return defer(() => {
       if (this.refreshInProgress$) {

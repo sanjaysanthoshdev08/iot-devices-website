@@ -65,6 +65,19 @@ describe('Authentication session lifecycle', () => {
     localStorage.removeItem(STORAGE);
   });
 
+  it('Google sign-in sends the Google token without a login header and starts a session', () => {
+    auth.googleLogin('google-test-token').subscribe();
+
+    const request = backend.expectOne(`${BASE}/auth/google`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ idToken: 'google-test-token' });
+    expect(request.request.headers.has('Authorization')).toBe(false);
+    request.flush(session('google-access', 'google-refresh'));
+
+    expect(auth.getAccessToken()).toBe('google-access');
+    expect(auth.isAuthenticated()).toBe(true);
+  });
+
   it('attaches the token only to the intended backend API', () => {
     login();
     http.get(`${BASE}/devices`).subscribe();

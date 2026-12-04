@@ -1,4 +1,4 @@
-import { Component, signal, computed, effect, untracked, HostListener, ViewChild, ElementRef, AfterViewInit, OnDestroy, Inject, PLATFORM_ID, inject } from '@angular/core';
+import { Component, signal, computed, effect, untracked, HostListener, ViewChild, ElementRef, AfterViewInit, OnDestroy, Inject, PLATFORM_ID, inject, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { isPlatformBrowser } from '@angular/common';
@@ -88,6 +88,14 @@ export class App implements AfterViewInit, OnDestroy {
       });
 
       onCleanup(() => untracked(() => this.telemetry.stop()));
+    });
+
+    // When the Login / Sign Up window opens, put Google's own sign-in button on top of our "Sign in with Google" button.
+    effect(() => {
+      const open = isPlatformBrowser(this.platformId) && this.isLoginModalOpen();
+      if (open) {
+        untracked(() => setTimeout(() => this.setupGoogleButton(), 60));
+      }
     });
 
     // Opening the Alerts page loads the list straight away (then it refreshes every 15 seconds, see below).
@@ -3054,6 +3062,83 @@ export class App implements AfterViewInit, OnDestroy {
     } else if (typeof window.scrollTo === 'function') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+  }
+
+  // ----- Sign in with Google -----
+  private static readonly GOOGLE_CLIENT_ID =
+    '928803669581-f4ue0r042inbfalsb12l7dpj5qnv3f4r.apps.googleusercontent.com';
+  private googleScript: Promise<void> | null = null;
+  private googleStarted = false;
+  private readonly zone = inject(NgZone);
+
+  private loadGoogleScript(): Promise<void> {
+    if (!this.googleScript) {
+      this.googleScript = new Promise<void>((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.onload = () => resolve();
+        script.onerror = () => {
+          this.googleScript = null; // allow another try next time
+          reject(new Error('Google sign-in could not be loaded'));
+        };
+        document.head.appendChild(script);
+      });
+    }
+    return this.googleScript;
+  }
+
+  private setupGoogleButton() {
+    const slot = document.getElementById('google-gis-slot');
+    if (!slot) return;
+
+    this.loadGoogleScript().then(() => {
+      const google = (window as any).google;
+      if (!google?.accounts?.id) return;
+
+      if (!this.googleStarted) {
+        google.accounts.id.initialize({
+          client_id: App.GOOGLE_CLIENT_ID,
+          callback: (response: { credential?: string }) =>
+            this.zone.run(() => this.onGoogleCredential(response?.credential)),
+        });
+        this.googleStarted = true;
+      }
+
+      slot.innerHTML = '';
+      const width = Math.min(400, Math.max(200, Math.round(slot.parentElement?.clientWidth || 300)));
+      google.accounts.id.renderButton(slot, {
+        type: 'standard', theme: 'outline', size: 'large', shape: 'pill', width,
+      });
+    }).catch(() => { /* offline: the normal email login still works */ });
+  }
+
+  private onGoogleCredential(credential?: string) {
+    if (!credential) return;
+
+    this.isSubmitting.set(true);
+    this.authError.set('');
+    this.authSuccess.set('');
+
+    this.authService.googleLogin(credential).subscribe({
+      next: (response) => {
+        this.isUserLoggedIn.set(true);
+        this.clearDashboardAndGateState();
+        this.isSubmitting.set(false);
+        this.authSuccess.set(response.message || 'Login successful.');
+        this.loginPassword.set('');
+        this.closeLoginModal();
+        this.redirectToHome();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.isSubmitting.set(false);
+        this.authError.set(
+          error.status === 401
+            ? 'Google sign-in failed. Administrator accounts must use email and password.'
+            : 'Google sign-in could not be completed. Please try again.'
+        );
+      }
+    });
   }
 
   openLoginModal(isSignUp: boolean = false) {
