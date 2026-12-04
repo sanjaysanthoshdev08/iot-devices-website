@@ -10863,3 +10863,26 @@
   .card-transfer-widget .phone-ic { width: 7px; height: 7px; }
   .card-transfer-widget .btn-send-money { padding: 4px 5px; font-size: 7px; margin-top: 4px; border-radius: 6px; }
 }
+
+/* Phones: a slightly smaller "Fast, Secure, Global" badge. Laptops are unchanged. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .badge-feature {
+    padding: 4px 12px;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .badge-feature .badge-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .badge-feature .badge-icon svg {
+    width: 9px;
+    height: 9px;
+  }
+
+  .badge-feature .badge-text {
+    font-size: 10.5px;
+  }
+}
