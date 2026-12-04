@@ -10981,14 +10981,14 @@
   border-color: #38bdf8 transparent transparent transparent;
 }
 
-/* laptop: sits in the 1376 x 768 stage right above the top-left (Voltage) box */
+/* laptop: sits in the 1376 x 768 stage on the top of the Power box (the tall box at the top centre) */
 .features-dash-hint-laptop {
-  left: 388px;
-  top: 40px;
-  font-size: 17px;
-  padding: 10px 22px;
-  transform: translateX(-50%);
-  animation: featuresHintDance 1.4s ease-in-out infinite;
+  left: 687px;
+  top: 38px;
+  font-size: 15px;
+  padding: 9px 18px;
+  transform: translateX(-50%) translateZ(60px); /* in front of the 3D boxes */
+  animation: featuresHintDanceFront 1.4s ease-in-out infinite;
 }
 
 /* phones and tablets: fixed size at the top centre of the page, easy to read and tap */
@@ -11005,6 +11005,13 @@
   25% { transform: translateX(-50%) translateY(-9px) rotate(-2deg); }
   50% { transform: translateX(-50%) translateY(0) rotate(0deg); }
   75% { transform: translateX(-50%) translateY(-9px) rotate(2deg); }
+}
+
+@keyframes featuresHintDanceFront {
+  0%, 100% { transform: translateX(-50%) translateZ(60px) translateY(0) rotate(0deg); }
+  25% { transform: translateX(-50%) translateZ(60px) translateY(-9px) rotate(-2deg); }
+  50% { transform: translateX(-50%) translateZ(60px) translateY(0) rotate(0deg); }
+  75% { transform: translateX(-50%) translateZ(60px) translateY(-9px) rotate(2deg); }
 }
 
 @media (max-width: 900px), (orientation: portrait) {
