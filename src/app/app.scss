@@ -10867,22 +10867,23 @@
 /* Phones: a slightly smaller "Fast, Secure, Global" badge. Laptops are unchanged. */
 @media (orientation: portrait) and (max-width: 600px) {
   .badge-feature {
-    padding: 4px 12px;
-    gap: 6px;
+    padding: 3px 8px;
+    gap: 4px;
     margin-bottom: 12px;
   }
 
   .badge-feature .badge-icon {
-    width: 15px;
-    height: 15px;
+    width: 14px;
+    height: 14px;
   }
 
   .badge-feature .badge-icon svg {
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
   }
 
   .badge-feature .badge-text {
-    font-size: 10.5px;
+    font-size: 10px;
+    letter-spacing: 0.1px;
   }
 }
