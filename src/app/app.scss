@@ -11123,3 +11123,19 @@
       linear-gradient(90deg, transparent 0, #000 28%, #000 72%, transparent 100%);
   }
 }
+
+/* ===== Laptop: the hint is only a label (not clickable) and floats gently up and down ===== */
+@keyframes featuresHintFloatFront {
+  0%, 100% { transform: translateX(-50%) translateZ(60px) translateY(0); }
+  50% { transform: translateX(-50%) translateZ(60px) translateY(-10px); }
+}
+
+.features-dash-hint-laptop {
+  pointer-events: none;
+  cursor: default;
+  animation: featuresHintFloatFront 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .features-dash-hint-laptop { animation: none; }
+}

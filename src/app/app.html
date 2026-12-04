@@ -271,9 +271,10 @@
 
       <div class="features-hud-stage">
         <!-- Dancing hint (laptop): above the top-left Voltage box -->
-        <button type="button" class="features-dash-hint features-dash-hint-laptop" (click)="onExploreDashboard()">
+        <!-- Only a hint (not a button): the dashboard opens when the user clicks one of the boxes below -->
+        <div class="features-dash-hint features-dash-hint-laptop" aria-hidden="true">
           Click here to access the dashboard
-        </button>
+        </div>
 
         <!-- 1. VOLTAGE PANEL (Top-Left, x263-514, y100-315) -->
         <div class="hud-panel hud-panel-voltage" (click)="openDeviceAuthModal('voltage')" role="button" tabindex="0"
