@@ -1281,8 +1281,8 @@
           <ul class="footer-links-list">
             <li><a href="javascript:void(0)">Help &amp; Documentation</a></li>
             <li><a href="javascript:void(0)" (click)="setActiveNav(4)">Contact Us</a></li>
-            <li><a href="javascript:void(0)">Privacy Policy</a></li>
-            <li><a href="javascript:void(0)">Terms of Service</a></li>
+            <li><a href="/privacy" (click)="$event.preventDefault(); openLegal('privacy')">Privacy Policy</a></li>
+            <li><a href="/terms" (click)="$event.preventDefault(); openLegal('terms')">Terms of Service</a></li>
             <li><a href="javascript:void(0)">Data &amp; Security</a></li>
           </ul>
         </div>
@@ -1353,6 +1353,142 @@
     </div>
   </footer>
 
+
+
+  <!-- ===== PRIVACY POLICY / TERMS OF SERVICE PAGES ===== -->
+  <div class="legal-overlay" *ngIf="legalPage()" role="dialog" aria-modal="true"
+    [attr.aria-label]="legalPage() === 'privacy' ? 'Privacy Policy' : 'Terms of Service'">
+    <div class="legal-card">
+      <button type="button" class="legal-close" (click)="closeLegal()" aria-label="Close">&times;</button>
+
+      <ng-container *ngIf="legalPage() === 'privacy'">
+        <h1>Privacy Policy</h1>
+        <p class="legal-updated">Last updated: {{ legalUpdated }}</p>
+
+        <p>HYKON India Ltd ("HYKON", "we", "us") provides an online service for monitoring HYKON power systems (the
+          "Service"). This policy explains what information we collect, why, and the choices you have.</p>
+
+        <h2>1. Information we collect</h2>
+        <ul>
+          <li><strong>Account details:</strong> your name, email address and a securely stored (hashed) password. If you
+            use "Sign in with Google" we receive only your verified email address and name from Google. We never see your
+            Google password.</li>
+          <li><strong>System and device data:</strong> the serial numbers and IDs of systems linked to your account, and
+            the readings they send (for example voltage, current, battery level, power status) with their time.</li>
+          <li><strong>Alerts:</strong> alerts created from your readings (for example low battery, grid lost, system
+            offline), and who was told about them.</li>
+          <li><strong>Messages you send us:</strong> the details you type in the contact form.</li>
+          <li><strong>Technical data:</strong> sign-in sessions, and basic security logs (for example failed sign-in
+            attempts and the network address they came from) used to keep the Service safe.</li>
+        </ul>
+
+        <h2>2. How we use it</h2>
+        <ul>
+          <li>to create and secure your account and let you see your systems;</li>
+          <li>to show your readings, history and reports, and to send alerts you should know about;</li>
+          <li>to answer your messages and give support;</li>
+          <li>to protect the Service from misuse, and to improve it.</li>
+        </ul>
+        <p>We do <strong>not</strong> sell your personal information and we do not use it for third-party advertising.</p>
+
+        <h2>3. Who can see your data</h2>
+        <p>Your systems and readings are visible to you and to the people you authorise on a system. HYKON staff,
+          distributors and branches can see only the records that belong to their role (for example, a branch sees the
+          systems of its own customers) so they can install, support and service your equipment. We use service
+          providers (for example for hosting and for sending email) who may process data for us only to run the Service.
+          We may disclose information if the law requires it.</p>
+
+        <h2>4. Cookies and local storage</h2>
+        <p>We use your browser's storage only to keep you signed in and to make the site work. We do not use advertising
+          cookies. If you use "Sign in with Google", Google may set its own cookies according to Google's policies.</p>
+
+        <h2>5. How long we keep it</h2>
+        <p>We keep your account and system data while your account is active and as long as needed for the purposes above
+          or the law. You can ask us to delete your account.</p>
+
+        <h2>6. Security</h2>
+        <p>Passwords are stored hashed, sign-in sessions expire, repeated failed sign-ins are limited, and access to
+          each system is checked on every request. No online service is perfectly secure, so please use a strong password
+          and keep it private.</p>
+
+        <h2>7. Your choices and rights</h2>
+        <p>You may ask to see, correct or delete the personal information we hold about you, or to withdraw your consent.
+          Contact us using the details below and we will respond within a reasonable time, as the applicable law (including
+          India's Digital Personal Data Protection Act, 2023) requires.</p>
+
+        <h2>8. Children</h2>
+        <p>The Service is meant for adults and businesses and is not directed at children.</p>
+
+        <h2>9. Changes</h2>
+        <p>We may update this policy. The date at the top shows the latest version; important changes will be shown on the
+          website.</p>
+
+        <h2>10. Contact</h2>
+        <p>HYKON India Ltd, Kinfra Export Promotion Industrial Park, Kakkanad, Kochi - 682030, Kerala, India<br />
+          Email: <a href="mailto:info@hykonindia.com">info@hykonindia.com</a> &middot; Phone: +91 484 241 3300</p>
+      </ng-container>
+
+      <ng-container *ngIf="legalPage() === 'terms'">
+        <h1>Terms of Service</h1>
+        <p class="legal-updated">Last updated: {{ legalUpdated }}</p>
+
+        <p>These terms apply when you use the HYKON monitoring website and services (the "Service") provided by HYKON
+          India Ltd ("HYKON", "we", "us"). By creating an account or using the Service you agree to them.</p>
+
+        <h2>1. Your account</h2>
+        <ul>
+          <li>Give correct information and keep your sign-in details private. You are responsible for what happens under
+            your account.</li>
+          <li>Tell us straight away if you think someone else has used your account.</li>
+          <li>Company, distributor and branch accounts are created by HYKON and are for authorised staff only.</li>
+        </ul>
+
+        <h2>2. Using the Service</h2>
+        <ul>
+          <li>Use it only for your own HYKON systems, or systems you are authorised to see.</li>
+          <li>Do not try to break into the Service, access other people's data, overload it, or send false readings.</li>
+          <li>Do not copy, resell or reverse-engineer the Service except as the law allows.</li>
+        </ul>
+
+        <h2>3. Monitoring and alerts</h2>
+        <p>The Service shows readings and alerts sent by your equipment over the internet. Readings can be delayed or
+          missing if power, the internet connection or the equipment fails. Alerts and emails are a convenience and are
+          not a safety or emergency system, so do not rely on them alone for safety-critical decisions.</p>
+
+        <h2>4. Availability</h2>
+        <p>We work to keep the Service available but do not promise it will always be uninterrupted or error-free. We may
+          update, change or pause parts of it for maintenance or improvement.</p>
+
+        <h2>5. Our rights</h2>
+        <p>The Service, its design, software and the HYKON name and logo belong to HYKON India Ltd. You keep your own
+          data; you allow us to process it to provide the Service as described in our
+          <a href="/privacy" (click)="$event.preventDefault(); openLegal('privacy')">Privacy Policy</a>.</p>
+
+        <h2>6. Suspension</h2>
+        <p>We may suspend or close an account that breaks these terms or puts the Service or other users at risk. You may
+          stop using the Service at any time and ask us to delete your account.</p>
+
+        <h2>7. Limits of responsibility</h2>
+        <p>To the extent the law allows, HYKON is not responsible for indirect or consequential loss, or for loss caused by
+          events outside our control, such as power or internet failure. Nothing in these terms limits any right you have
+          under law that cannot be limited. The warranty for HYKON equipment is governed by the warranty terms that came
+          with it.</p>
+
+        <h2>8. Changes</h2>
+        <p>We may update these terms. If you keep using the Service after a change, you accept the new version.</p>
+
+        <h2>9. Law</h2>
+        <p>These terms are governed by the laws of India, and the courts at Kochi, Kerala have jurisdiction, unless the
+          law says otherwise.</p>
+
+        <h2>10. Contact</h2>
+        <p>HYKON India Ltd, Kinfra Export Promotion Industrial Park, Kakkanad, Kochi - 682030, Kerala, India<br />
+          Email: <a href="mailto:info@hykonindia.com">info@hykonindia.com</a> &middot; Phone: +91 484 241 3300</p>
+      </ng-container>
+
+      <button type="button" class="legal-back" (click)="closeLegal()">Back to website</button>
+    </div>
+  </div>
 
   <!-- ===== FORGOT PASSWORD PAGE ===== -->
   <div class="login-modal-overlay" *ngIf="isForgotPasswordOpen()">
@@ -1562,6 +1698,7 @@
           </button>
           <!-- Google's own button sits invisibly on top, so the click goes to Google -->
           <div class="google-gis-overlay" id="google-gis-slot"></div>
+          <p class="legal-consent-note">By continuing you agree to our <a href="/terms" (click)="$event.preventDefault(); openLegal('terms')">Terms of Service</a> and <a href="/privacy" (click)="$event.preventDefault(); openLegal('privacy')">Privacy Policy</a>.</p>
           </div>
 
         </form>

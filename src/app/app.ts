@@ -1397,6 +1397,15 @@ export class App implements AfterViewInit, OnDestroy {
       return;
     }
 
+    if (path === '/privacy' || path === '/terms') {
+      this.isLoginModalOpen.set(false);
+      this.legalPage.set(path === '/privacy' ? 'privacy' : 'terms');
+      return;
+    }
+    if (this.legalPage()) {
+      this.legalPage.set(null);
+    }
+
     if (path === '/forgot-password') {
       this.isLoginModalOpen.set(false);
       this.isResetPasswordOpen.set(false);
@@ -3061,6 +3070,31 @@ export class App implements AfterViewInit, OnDestroy {
       requestAnimationFrame(animateScroll);
     } else if (typeof window.scrollTo === 'function') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  // ----- Privacy Policy and Terms of Service pages (/privacy and /terms) -----
+  legalPage = signal<'privacy' | 'terms' | null>(null);
+  readonly legalUpdated = 'December 2026';
+
+  openLegal(kind: 'privacy' | 'terms') {
+    this.isLoginModalOpen.set(false);
+    this.legalPage.set(kind);
+    if (isPlatformBrowser(this.platformId)) {
+      const target = kind === 'privacy' ? '/privacy' : '/terms';
+      if (this.normalizePath(window.location.pathname) !== target) {
+        window.history.pushState({ page: kind }, '', target);
+      }
+    }
+  }
+
+  closeLegal() {
+    this.legalPage.set(null);
+    if (isPlatformBrowser(this.platformId)) {
+      const here = this.normalizePath(window.location.pathname);
+      if (here === '/privacy' || here === '/terms') {
+        window.history.replaceState({ page: 'home' }, '', '/');
+      }
     }
   }
 

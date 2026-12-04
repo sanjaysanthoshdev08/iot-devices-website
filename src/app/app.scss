@@ -11206,3 +11206,97 @@
   opacity: 0.01; /* invisible but clickable */
   z-index: 2;
 }
+
+/* ===== Privacy Policy / Terms of Service pages ===== */
+.legal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  background: radial-gradient(circle at 50% 0%, #0a1d3a 0%, #030b1a 55%, #020610 100%);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 40px 20px 60px;
+  animation: modalFadeIn 0.25s ease-out forwards;
+}
+
+.legal-card {
+  position: relative;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 36px 40px 40px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 20px;
+  color: #cbd5e1;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+
+  h1 {
+    margin: 0 0 4px;
+    color: #ffffff;
+    font-size: 30px;
+    font-weight: 800;
+  }
+
+  h2 {
+    margin: 28px 0 8px;
+    color: #7cf0ff;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  strong { color: #ffffff; }
+  a { color: #38bdf8; text-decoration: underline; cursor: pointer; }
+}
+
+.legal-updated {
+  color: #94a3b8;
+  font-size: 13px;
+  margin-bottom: 20px !important;
+}
+
+.legal-close {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: #ffffff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.legal-back {
+  margin-top: 24px;
+  padding: 11px 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.12);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.legal-consent-note {
+  margin: 12px 0 0;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 11.5px;
+  line-height: 1.5;
+
+  a { color: #7cf0ff; text-decoration: underline; cursor: pointer; }
+}
+
+@media (max-width: 600px) {
+  .legal-overlay { padding: 16px 10px 40px; }
+  .legal-card { padding: 28px 20px 28px; font-size: 14px; }
+  .legal-card h1 { font-size: 24px; padding-right: 36px; }
+}
