@@ -10887,3 +10887,67 @@
     letter-spacing: 0.1px;
   }
 }
+
+/* ===== Features page: dancing hint above the "Explore Dashboard" button (laptop and phone) ===== */
+.btn-explore-dash {
+  position: relative;
+  overflow: visible;
+}
+
+.btn-explore-dash .dash-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  transform: translateX(-50%);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #00d2ff 0%, #38bdf8 100%);
+  color: #03111f;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 210, 255, 0.45);
+  pointer-events: none;
+  animation: dashHintDance 1.4s ease-in-out infinite;
+}
+
+/* little arrow pointing down at the button */
+.btn-explore-dash .dash-hint::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin-left: -6px;
+  border-width: 6px 6px 0 6px;
+  border-style: solid;
+  border-color: #38bdf8 transparent transparent transparent;
+}
+
+@keyframes dashHintDance {
+  0%, 100% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+  25% { transform: translateX(-50%) translateY(-7px) rotate(-2deg); }
+  50% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+  75% { transform: translateX(-50%) translateY(-7px) rotate(2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-explore-dash .dash-hint {
+    animation: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .btn-explore-dash .dash-hint {
+    font-size: 11.5px;
+    padding: 6px 12px;
+  }
+}
+
+/* the banner stacks (text above, buttons below) at 900 px and under: leave room above the button so the hint
+   does not cover the text above it */
+@media (max-width: 900px) {
+  .cta-right-col {
+    margin-top: 50px;
+  }
+}
