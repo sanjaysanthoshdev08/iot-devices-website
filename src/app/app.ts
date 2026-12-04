@@ -3792,14 +3792,35 @@ export class App implements AfterViewInit, OnDestroy {
 
     const cssW = rect.width;
     const cssH = rect.height;
-    const scale = Math.max(cssW / img.naturalWidth, cssH / img.naturalHeight);
+    // Wide screens (laptop): fill the screen. Upright phones/tablets: "fill" cut the picture to a narrow slice and
+    // only a finger of the robot hand showed, so fit the whole picture across the width instead (both hands visible).
+    const upright = cssH > cssW;
+    const scale = upright
+      ? cssW / img.naturalWidth
+      : Math.max(cssW / img.naturalWidth, cssH / img.naturalHeight);
     const drawW = img.naturalWidth * scale;
     const drawH = img.naturalHeight * scale;
     const ox = (cssW - drawW) / 2;
     const oy = (cssH - drawH) / 2;
 
-    ctx.clearRect(0, 0, cssW, cssH);
+    ctx.fillStyle = '#020610';
+    ctx.fillRect(0, 0, cssW, cssH);
     ctx.drawImage(img, ox, oy, drawW, drawH);
+
+    if (upright) {
+      // Soft top and bottom edge so the picture melts into the dark page instead of showing a hard band
+      const fade = drawH * 0.22;
+      const top = ctx.createLinearGradient(0, oy, 0, oy + fade);
+      top.addColorStop(0, '#020610');
+      top.addColorStop(1, 'rgba(2, 6, 16, 0)');
+      ctx.fillStyle = top;
+      ctx.fillRect(0, oy, cssW, fade);
+      const bottom = ctx.createLinearGradient(0, oy + drawH - fade, 0, oy + drawH);
+      bottom.addColorStop(0, 'rgba(2, 6, 16, 0)');
+      bottom.addColorStop(1, '#020610');
+      ctx.fillStyle = bottom;
+      ctx.fillRect(0, oy + drawH - fade, cssW, fade);
+    }
   }
 
   private updateCanvasFrame(scroller: HTMLElement) {
