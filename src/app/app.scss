@@ -10951,3 +10951,75 @@
     margin-top: 50px;
   }
 }
+
+/* ===== Features page: dancing hint in the top box, "Click here to access the dashboard" ===== */
+.features-dash-hint {
+  position: absolute;
+  z-index: 60;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #00d2ff 0%, #38bdf8 100%);
+  color: #03111f;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 210, 255, 0.5);
+}
+
+/* little arrow pointing down at the boxes below */
+.features-dash-hint::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin-left: -7px;
+  border-width: 7px 7px 0 7px;
+  border-style: solid;
+  border-color: #38bdf8 transparent transparent transparent;
+}
+
+/* laptop: sits in the 1376 x 768 stage right above the top-left (Voltage) box */
+.features-dash-hint-laptop {
+  left: 388px;
+  top: 40px;
+  font-size: 17px;
+  padding: 10px 22px;
+  transform: translateX(-50%);
+  animation: featuresHintDance 1.4s ease-in-out infinite;
+}
+
+/* phones and tablets: fixed size at the top centre of the page, easy to read and tap */
+.features-dash-hint-mobile {
+  display: none;
+  left: 50%;
+  top: 84px;
+  transform: translateX(-50%);
+  animation: featuresHintDance 1.4s ease-in-out infinite;
+}
+
+@keyframes featuresHintDance {
+  0%, 100% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+  25% { transform: translateX(-50%) translateY(-9px) rotate(-2deg); }
+  50% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+  75% { transform: translateX(-50%) translateY(-9px) rotate(2deg); }
+}
+
+@media (max-width: 900px), (orientation: portrait) {
+  .features-dash-hint-laptop {
+    display: none;
+  }
+
+  .features-dash-hint-mobile {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .features-dash-hint-laptop,
+  .features-dash-hint-mobile {
+    animation: none;
+  }
+}

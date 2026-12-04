@@ -264,7 +264,16 @@
         alt="Features Page" class="features-image" />
 
       <!-- ===== UNIFIED 1376x768 HUD STAGE ===== -->
+      <!-- Dancing hint (phones and tablets): shows which way to the dashboard; laptops get the one inside the stage -->
+      <button type="button" class="features-dash-hint features-dash-hint-mobile" (click)="onExploreDashboard()">
+        Click here to access the dashboard
+      </button>
+
       <div class="features-hud-stage">
+        <!-- Dancing hint (laptop): above the top-left Voltage box -->
+        <button type="button" class="features-dash-hint features-dash-hint-laptop" (click)="onExploreDashboard()">
+          Click here to access the dashboard
+        </button>
 
         <!-- 1. VOLTAGE PANEL (Top-Left, x263-514, y100-315) -->
         <div class="hud-panel hud-panel-voltage" (click)="openDeviceAuthModal('voltage')" role="button" tabindex="0"
