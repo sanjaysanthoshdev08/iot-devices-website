@@ -1,5 +1,6 @@
 package com.hykon.iot_backend.controller;
 
+import com.hykon.iot_backend.dto.GoogleLoginRequest;
 import com.hykon.iot_backend.dto.LoginRequest;
 import com.hykon.iot_backend.dto.LoginResponse;
 import com.hykon.iot_backend.dto.LogoutResponse;
@@ -10,6 +11,7 @@ import com.hykon.iot_backend.dto.RegisterResponse;
 import com.hykon.iot_backend.entity.User;
 import com.hykon.iot_backend.response.ApiResponse;
 import com.hykon.iot_backend.service.AuthService;
+import com.hykon.iot_backend.service.GoogleLoginService;
 import com.hykon.iot_backend.service.LoginService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -38,12 +40,39 @@ public class AuthController {
     private final AuthService authService;
     private final LoginService loginService;
 
+    private final GoogleLoginService googleLoginService;
+
     public AuthController(
             AuthService authService,
-            LoginService loginService
+            LoginService loginService,
+            GoogleLoginService googleLoginService
     ) {
         this.authService = authService;
         this.loginService = loginService;
+        this.googleLoginService = googleLoginService;
+    }
+
+    @Operation(
+            summary = "Sign in with Google",
+            description = "Verifies a Google sign-in token and logs the customer in (a new customer "
+                    + "account is created for a new verified email). Administrators cannot use it."
+    )
+    @PostMapping("/google")
+    public ResponseEntity<ApiResponse<LoginResponse>> googleLogin(
+            @Valid @org.springframework.web.bind.annotation.RequestBody
+            GoogleLoginRequest request
+    ) {
+        LoginService.LoginResult loginResult =
+                googleLoginService.login(request.getIdToken());
+
+        LoginResponse response = new LoginResponse(
+                loginResult.getUser(),
+                loginResult.getAccessToken(),
+                loginResult.getRefreshToken()
+        );
+
+        return ResponseEntity
+                .ok(ApiResponse.success("Login successful", response));
     }
 
     @Operation(

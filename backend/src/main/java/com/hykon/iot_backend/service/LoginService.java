@@ -57,6 +57,13 @@ public class LoginService {
             );
         }
 
+        return issueTokens(user);
+    }
+
+    /** Starts a login session for an already verified user (password or Google) and returns its tokens. */
+    @Transactional
+    public LoginResult issueTokens(User user) {
+
         // Persist the session and refresh token before issuing its JWT.
         RefreshToken refreshToken =
                 refreshTokenService.createRefreshToken(user);

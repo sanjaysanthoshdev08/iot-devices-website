@@ -67,6 +67,9 @@ class SecurityAndValidationTests {
     private LoginService loginService;
 
     @MockitoBean
+    private com.hykon.iot_backend.service.GoogleLoginService googleLoginService;
+
+    @MockitoBean
     private JwtService jwtService;
 
     @MockitoBean
