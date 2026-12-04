@@ -10806,3 +10806,11 @@
     mask-image: linear-gradient(180deg, transparent 0, #000 35%);
   }
 }
+
+/* Phones: the "Fast, Secure, Global" badge was touching the "Infinit Monitorize" logo in the top bar.
+   Start the hero text lower so there is clear space under the bar. Laptops are unchanged. */
+@media (orientation: portrait) and (max-width: 900px) {
+  .hero-content {
+    padding-top: 96px;
+  }
+}
