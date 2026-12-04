@@ -11048,3 +11048,37 @@
     bottom: calc(50% + 28.2vw + 18px);
   }
 }
+
+/* ===== Page-to-page joins on phones / upright tablets: no big empty dark band around the infinity picture ===== */
+/* The infinity picture is a 16:9 frame. On a tall phone screen the section was a full screen high, so the small picture
+   floated in the middle of a large empty dark gap, unlike the laptop where it fills the screen. Here the section is only
+   as tall as the picture plus a little soft space, so it flows straight on from the page above and into the page below.
+   Laptops (landscape) are unchanged. */
+@media (orientation: portrait) and (max-width: 900px) {
+  .infinity-section {
+    min-height: 0;
+    padding: 70px 0;
+  }
+  .infinity-section,
+  .infinity-section.infinity-section {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 60px, #000 calc(100% - 60px), transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 60px, #000 calc(100% - 60px), transparent 100%);
+  }
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+  /* soft edges on the infinity picture so it melts into the pages around it, not a visible box */
+  .infinity-frame {
+    background: transparent;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 82%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 82%, transparent 100%);
+  }
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+  /* features page: only as tall as its picture plus room for the hint, so no big empty dark gap before the next page */
+  .features-page-section {
+    height: calc(56.25vw + 200px);
+    min-height: 0;
+  }
+}
