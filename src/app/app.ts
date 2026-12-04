@@ -432,9 +432,10 @@ export class App implements AfterViewInit, OnDestroy {
 
     const role = this.currentRole();
 
-    // 2. USER: show the existing Device ID / Serial Number gate
+    // 2. USER: already verified in this login? Go straight in. Otherwise (the server answers 403)
+    //    openDashboard shows the Device ID / Serial Number gate. Logging out clears the verification.
     if (role === 'USER') {
-      this.openDeviceGate();
+      this.openDashboard('systems');
       return;
     }
 
@@ -1373,7 +1374,7 @@ export class App implements AfterViewInit, OnDestroy {
       }
       const role = this.currentRole();
       if (role === 'USER') {
-        this.openDeviceGate();
+        this.openDashboard('systems'); // already verified in this login: straight in, else the gate shows
       } else if (role === 'DISTRIBUTOR_ADMIN') {
         this.openDistributorGate();
       } else if (role === 'HYKON_ADMIN' || role === 'BRANCH_ADMIN') {

@@ -348,15 +348,29 @@ describe('Step 9 Part 2: Role-Aware Entry, Gate Verification & Dashboard Navigat
       expect(app.isDashboardOpen()).toBe(false);
     });
 
-    it('should show customer Device ID / Serial Number gate for USER role', () => {
+    it('should show customer Device ID / Serial Number gate for USER role until verified in this login', () => {
       mockAuthService.isAuthenticated.set(true);
       mockAuthService.currentUser.set({ id: 1, name: 'Alice', email: 'alice@test.com', role: 'USER', status: 'ACTIVE' });
+      // The server has no access grant for this login yet: it answers 403
+      mockDeviceAccessService.listDevices.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 403 })));
 
       app.handleFeatureEntry('voltage');
 
       expect(app.isDeviceAuthModalOpen()).toBe(true);
       expect(app.isDistributorRole()).toBe(false);
       expect(app.isDashboardOpen()).toBe(false);
+    });
+
+    it('should go straight to the dashboard for a USER already verified in this login (no second gate)', () => {
+      mockAuthService.isAuthenticated.set(true);
+      mockAuthService.currentUser.set({ id: 1, name: 'Alice', email: 'alice@test.com', role: 'USER', status: 'ACTIVE' });
+      // The server already holds this login's access grant: the device list loads normally
+      mockDeviceAccessService.listDevices.mockReturnValue(of({ success: true, message: 'OK', data: { content: [], totalElements: 0 } }));
+
+      app.handleFeatureEntry('voltage');
+
+      expect(app.isDeviceAuthModalOpen()).toBe(false);
+      expect(app.isDashboardOpen()).toBe(true);
     });
 
     it('should open the dashboard directly, without verification, for DISTRIBUTOR_ADMIN role', () => {
