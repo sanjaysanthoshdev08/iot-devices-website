@@ -11097,3 +11097,29 @@
     margin-top: -90px;
   }
 }
+
+/* Phone: the product picture also fades at its left and right sides, so it has no visible rectangle edge */
+@media (orientation: portrait) and (max-width: 900px) {
+  .product-right-half {
+    -webkit-mask-image:
+      linear-gradient(180deg, transparent 0, #000 14%, #000 78%, transparent 100%),
+      linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(180deg, transparent 0, #000 14%, #000 78%, transparent 100%),
+      linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+    mask-composite: intersect;
+  }
+}
+
+/* Phone: stronger soft sides and top so the product picture melts completely into the page, no box shape left */
+@media (orientation: portrait) and (max-width: 900px) {
+  .product-right-half {
+    -webkit-mask-image:
+      linear-gradient(180deg, transparent 0, #000 28%, #000 72%, transparent 100%),
+      linear-gradient(90deg, transparent 0, #000 28%, #000 72%, transparent 100%);
+    mask-image:
+      linear-gradient(180deg, transparent 0, #000 28%, #000 72%, transparent 100%),
+      linear-gradient(90deg, transparent 0, #000 28%, #000 72%, transparent 100%);
+  }
+}
