@@ -10821,45 +10821,45 @@
 @media (orientation: portrait) and (max-width: 600px) {
   .home-hero-section .glass-card.card-active-users,
   .home-hero-section .glass-card.card-transfer-widget {
-    bottom: 6%;
+    bottom: 5%;
     top: auto;
-    padding: 7px 8px;
-    border-radius: 11px;
+    padding: 5px 6px;
+    border-radius: 9px;
   }
 
   .home-hero-section .glass-card.card-active-users {
-    left: 8px;
+    left: 6px;
     right: auto;
-    width: calc(33% - 8px);
+    width: calc(27% - 6px);
   }
 
   .home-hero-section .glass-card.card-transfer-widget {
-    right: 8px;
+    right: 6px;
     left: auto;
-    width: calc(47% - 8px);
+    width: calc(39% - 6px);
   }
 
-  .card-active-users .card-header { margin-bottom: 4px; flex-wrap: wrap; gap: 2px; }
-  .card-active-users .card-label { font-size: 6.5px; letter-spacing: 0.4px; }
-  .card-active-users .live-text { font-size: 7px; }
-  .card-active-users .stat-number { font-size: 16px; margin: 0; }
-  .card-active-users .stat-subtitle { font-size: 7.5px; margin: 1px 0 5px; }
-  .card-active-users .avatar-row { gap: 4px; }
-  .card-active-users .avatar-img { width: 14px; height: 14px; }
-  .card-active-users .badge-users-count { font-size: 7px; padding: 1px 4px; }
+  .card-active-users .card-header { margin-bottom: 3px; flex-wrap: wrap; gap: 1px; }
+  .card-active-users .card-label { font-size: 5.5px; letter-spacing: 0.3px; }
+  .card-active-users .live-text { font-size: 6px; }
+  .card-active-users .stat-number { font-size: 13px; margin: 0; }
+  .card-active-users .stat-subtitle { font-size: 6px; margin: 1px 0 4px; }
+  .card-active-users .avatar-row { gap: 3px; }
+  .card-active-users .avatar-img { width: 11px; height: 11px; }
+  .card-active-users .badge-users-count { font-size: 6px; padding: 1px 3px; }
 
-  .card-transfer-widget .branch-widget-header { margin-bottom: 5px; }
-  .card-transfer-widget .block-label { font-size: 6.5px; letter-spacing: 0.4px; }
-  .card-transfer-widget .branch-widget-title { font-size: 9px; margin: 1px 0 0; }
-  .card-transfer-widget .branch-select-button { padding: 4px 6px; }
-  .card-transfer-widget .branch-place-name { font-size: 8.5px; }
-  .card-transfer-widget .branch-state-name { font-size: 7px; }
-  .card-transfer-widget .branch-card-body { padding: 5px 6px; }
-  .card-transfer-widget .unit-name { font-size: 7.5px; }
-  .card-transfer-widget .status-chip { font-size: 6px; padding: 1px 4px; }
+  .card-transfer-widget .branch-widget-header { margin-bottom: 4px; }
+  .card-transfer-widget .block-label { font-size: 5.5px; letter-spacing: 0.3px; }
+  .card-transfer-widget .branch-widget-title { font-size: 7.5px; margin: 1px 0 0; }
+  .card-transfer-widget .branch-select-button { padding: 3px 5px; }
+  .card-transfer-widget .branch-place-name { font-size: 7px; }
+  .card-transfer-widget .branch-state-name { font-size: 6px; }
+  .card-transfer-widget .branch-card-body { padding: 4px 5px; }
+  .card-transfer-widget .unit-name { font-size: 6.5px; }
+  .card-transfer-widget .status-chip { font-size: 5px; padding: 1px 3px; }
   .card-transfer-widget .address-line,
-  .card-transfer-widget .phone-line { font-size: 7px; gap: 3px; }
+  .card-transfer-widget .phone-line { font-size: 6px; gap: 2px; }
   .card-transfer-widget .pin-ic,
-  .card-transfer-widget .phone-ic { width: 8px; height: 8px; }
-  .card-transfer-widget .btn-send-money { padding: 5px 6px; font-size: 8.5px; margin-top: 5px; border-radius: 8px; }
+  .card-transfer-widget .phone-ic { width: 7px; height: 7px; }
+  .card-transfer-widget .btn-send-money { padding: 4px 5px; font-size: 7px; margin-top: 4px; border-radius: 6px; }
 }
