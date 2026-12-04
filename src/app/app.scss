@@ -10790,3 +10790,19 @@
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .alert-pill { justify-self: start; }
+
+/* ===== Phones / tablets held upright: show the whole globe like on the laptop =====
+   The picture is wide (16:9). "cover" cut a narrow slice out of it on a tall screen, so only part of Africa showed.
+   Here it sits along the bottom at full width, the same view as on the laptop. Laptops are unchanged. */
+@media (orientation: portrait) and (max-width: 900px) {
+  .home-hero-section .bg-image {
+    inset: auto 0 70px 0;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: fill;
+    transform: scale(1.7);
+    transform-origin: center bottom;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 35%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 35%);
+  }
+}
