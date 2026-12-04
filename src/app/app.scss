@@ -11139,3 +11139,19 @@
 @media (prefers-reduced-motion: reduce) {
   .features-dash-hint-laptop { animation: none; }
 }
+
+/* ===== Phones: the hint is only a label (not tappable) and floats gently up and down, like the laptop ===== */
+@keyframes featuresHintFloat {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-10px); }
+}
+
+.features-dash-hint-mobile {
+  pointer-events: none;
+  cursor: default;
+  animation: featuresHintFloat 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .features-dash-hint-mobile { animation: none; }
+}
