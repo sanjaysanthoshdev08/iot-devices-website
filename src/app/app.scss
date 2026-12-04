@@ -11030,3 +11030,21 @@
     animation: none;
   }
 }
+
+/* ===== Features page on phones / upright tablets: the whole picture with the boxes lined up on it, like the laptop ===== */
+/* "cover" cut the picture to a narrow slice, while the boxes (the 1376 x 768 stage) are sized to the screen width, so
+   the boxes no longer sat on their places in the picture. Here the picture fits the screen width (contain), exactly
+   like the boxes, so they line up. The top and bottom edges fade into the dark page. Laptops are unchanged. */
+@media (orientation: portrait) {
+  .features-image {
+    object-fit: contain;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+  }
+
+  /* keep the dancing hint just above the picture instead of far up the screen */
+  .features-dash-hint-mobile {
+    top: auto;
+    bottom: calc(50% + 28.2vw + 18px);
+  }
+}
