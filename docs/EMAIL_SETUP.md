@@ -50,3 +50,17 @@ docker compose -f docker-compose.yml -f docker-compose.mail.yml up -d --build
    `Failed to send password reset email … Authentication failed` means the SMTP login is wrong.
 3. Send a message from the contact form; the HYKON administrator sees it under **Website enquiries**
    on the Accounts page, and `ENQUIRY_NOTIFY_TO` receives an email when configured.
+
+## Brevo (recommended, free plan about 300 emails a day)
+
+1. Create a free account at https://www.brevo.com.
+2. **Senders, Domains & Dedicated IPs → Senders → Add a sender**: enter the "From" name and an address you own, and click the link Brevo emails to that address.
+3. **SMTP & API → SMTP tab**: note the Login (ends with `@smtp-brevo.com`), server `smtp-relay.brevo.com`, port `587`, and **Generate a new SMTP key**.
+4. On the machine that runs the backend, save the settings privately (the key is typed hidden, saved only in the git-ignored `.env`):
+
+   ```
+   npm run set-mail
+   ```
+5. Restart the backend so it reads the new settings, then use **Forgot password** with a real account to check the email arrives.
+
+What the website emails: **alerts** to a system's owner and authorized customers (battery low, grid lost, offline), **password reset codes**, and **contact-form messages** to `ENQUIRY_NOTIFY_TO`.

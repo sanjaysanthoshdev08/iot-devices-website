@@ -8,6 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "make-secrets": "node scripts/make-secrets.js",
+    "set-mail": "node scripts/set-mail.js",
     "serve:ssr:iot-platform": "node dist/iot-platform/server/server.mjs"
   },
   "private": true,
