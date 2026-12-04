@@ -11155,3 +11155,36 @@
 @media (prefers-reduced-motion: reduce) {
   .features-dash-hint-mobile { animation: none; }
 }
+
+/* ===== Brighter dashboard hint (it looked dim) ===== */
+.features-dash-hint {
+  background: linear-gradient(135deg, #7cf0ff 0%, #4fd0ff 100%);
+  color: #021320;
+  box-shadow: 0 0 22px rgba(124, 240, 255, 0.85), 0 6px 20px rgba(0, 210, 255, 0.6);
+}
+.features-dash-hint::after {
+  border-top-color: #4fd0ff;
+}
+
+/* phones: the features page is short, so its soft top/bottom fade is shorter too, keeping the hint at full brightness */
+@media (orientation: portrait) and (max-width: 900px) {
+  .features-page-section {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 70px, #000 calc(100% - 70px), transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 70px, #000 calc(100% - 70px), transparent 100%);
+  }
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+  .features-page-section {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 40px, #000 calc(100% - 70px), transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 40px, #000 calc(100% - 70px), transparent 100%);
+  }
+}
+
+/* laptop: a shorter soft top on the features page so the hint shows at full brightness */
+@media (orientation: landscape) {
+  .features-page-section {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 60px, #000 calc(100% - 160px), transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 60px, #000 calc(100% - 160px), transparent 100%);
+  }
+}
