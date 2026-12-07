@@ -11300,3 +11300,12 @@
   .legal-card { padding: 28px 20px 28px; font-size: 14px; }
   .legal-card h1 { font-size: 24px; padding-right: 36px; }
 }
+
+/* ===== Laptop / wide screens: the two home boxes (Active Users, Branches) a little smaller ===== */
+/* Only for wide screens; phones and tablets keep their own sizes. Remove this block to restore the old size. */
+@media (min-width: 901px) {
+  .home-hero-section .glass-card.card-active-users,
+  .home-hero-section .glass-card.card-transfer-widget {
+    zoom: 0.85;
+  }
+}
