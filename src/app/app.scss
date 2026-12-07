@@ -11355,3 +11355,11 @@
   font-weight: 700;
   text-shadow: 0 0 8px rgba(255, 255, 255, 0.45);
 }
+
+/* ===== Home page: the two end boxes (25.6M+ Active Users, Branches & Units in India) a little more transparent ===== */
+/* Only the box background changes (was 78% solid); the text, size and position are unchanged. Remove this block to restore it. */
+.home-hero-section .glass-card.card-active-users,
+.home-hero-section .glass-card.card-transfer-widget {
+  background: rgba(8, 18, 36, 0.5);
+  border-color: rgba(255, 255, 255, 0.12);
+}
