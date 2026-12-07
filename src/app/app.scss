@@ -11357,9 +11357,9 @@
 }
 
 /* ===== Home page: the two end boxes (25.6M+ Active Users, Branches & Units in India) a little more transparent ===== */
-/* Only the box background changes (was 78% solid, now 28%); the text, size and position are unchanged. Remove this block to restore it. */
+/* Only the box background changes (was 78% solid, now 14%); the text, size and position are unchanged. Remove this block to restore it. */
 .home-hero-section .glass-card.card-active-users,
 .home-hero-section .glass-card.card-transfer-widget {
-  background: rgba(8, 18, 36, 0.28);
+  background: rgba(8, 18, 36, 0.14);
   border-color: rgba(255, 255, 255, 0.1);
 }
