@@ -11,7 +11,7 @@ Deployment is the final step. Do **not** deploy before every item in section 1 i
 
 ## 2. Strong secrets (on the server)
 ```
-npm run make-secrets -- --origin https://your-domain
+node scripts/make-secrets.js --origin https://your-domain
 ```
 Creates `.env` with a random database password, login key and administrator passwords (never printed, git-ignored).
 Open `.env` to read the administrator emails/passwords and keep a safe copy. It will not overwrite an existing `.env`.

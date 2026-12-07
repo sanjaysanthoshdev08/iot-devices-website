@@ -59,7 +59,7 @@ docker compose -f docker-compose.yml -f docker-compose.mail.yml up -d --build
 4. On the machine that runs the backend, save the settings privately (the key is typed hidden, saved only in the git-ignored `.env`):
 
    ```
-   npm run set-mail
+   node scripts/set-mail.js
    ```
 5. Restart the backend so it reads the new settings, then use **Forgot password** with a real account to check the email arrives.
 
