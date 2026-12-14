@@ -317,7 +317,7 @@ Demo is READY only when all of these are proven:
 [ ] D3 Login-mode link says "Have an account? SignUp".
     Should be "Don't have an account? Sign up" (app.html ~line 1367).
 
-[ ] D4 Browser tab title is "Global Money Transfer".
+[x] D4 Browser tab title is "Global Money Transfer".
     Fix in src\index.html <title>: "HYKON IoT Monitoring".
 
 [ ] D5 Auth modal image is broken and shows "Login Graphic" text.
